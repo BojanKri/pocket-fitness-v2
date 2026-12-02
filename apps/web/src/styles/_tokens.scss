@@ -1,0 +1,128 @@
+// Design tokeni – izvor: dizajn canvas (Faza 0), pravac "premium/minimal", akcent Kobalt.
+// Vizuelne izmene idu samo ovde i u ui/ komponentama.
+
+:root {
+  --pf-bg: #ffffff;
+  --pf-surface: #f4f4f5;
+  --pf-surface-2: #ebebed;
+  --pf-ink: #0b0b0c;
+  --pf-muted: #63636b;
+  --pf-line: #e4e4e7;
+  --pf-hero: #0b0b0c;
+  --pf-hero-ink: #ffffff;
+  --pf-hero-muted: #a1a1aa;
+  --pf-hero-line: #2a2a2e;
+  --pf-inv: #0b0b0c;
+  --pf-on-inv: #ffffff;
+  --pf-accent: #2f5bff;
+  --pf-on-accent: #ffffff;
+  --pf-accent-soft: #e8eeff;
+  /** Akcent za grafiku na tamnoj kartici (prsten makroa): ≥ 3:1 prema stazi (hero-line). */
+  --pf-accent-on-hero: #5b7cff;
+  --pf-ok: #15803d;
+  --pf-ok-bg: #dcfce7;
+  --pf-warn: #b45309;
+  --pf-warn-bg: #fef3c7;
+  --pf-danger: #dc2626;
+  --pf-danger-bg: #fee2e2;
+  --pf-scrim: rgba(11, 11, 12, 0.45);
+  --pf-focus: 0 0 0 3px rgba(47, 91, 255, 0.35);
+
+  --pf-radius-sm: 12px;
+  --pf-radius: 16px;
+  --pf-radius-lg: 24px;
+  --pf-pill: 999px;
+  --pf-gutter: 20px;
+  --pf-max-width: 560px;
+
+  --pf-font: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  // --- Ionic ---
+  --ion-font-family: var(--pf-font);
+  --ion-background-color: var(--pf-bg);
+  --ion-background-color-rgb: 255, 255, 255;
+  --ion-text-color: var(--pf-ink);
+  --ion-text-color-rgb: 11, 11, 12;
+  --ion-border-color: var(--pf-line);
+  --ion-item-background: transparent;
+  --ion-toolbar-background: var(--pf-bg);
+  --ion-toolbar-color: var(--pf-ink);
+  --ion-toolbar-border-color: transparent;
+  --ion-tab-bar-background: var(--pf-bg);
+  --ion-tab-bar-border-color: var(--pf-line);
+  --ion-tab-bar-color: var(--pf-muted);
+  --ion-tab-bar-color-selected: var(--pf-ink);
+  --ion-backdrop-color: #0b0b0c;
+  --ion-overlay-background-color: var(--pf-bg);
+
+  --ion-color-primary: #2f5bff;
+  --ion-color-primary-rgb: 47, 91, 255;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #2950e0;
+  --ion-color-primary-tint: #446bff;
+
+  --ion-color-dark: #0b0b0c;
+  --ion-color-dark-rgb: 11, 11, 12;
+  --ion-color-dark-contrast: #ffffff;
+  --ion-color-dark-contrast-rgb: 255, 255, 255;
+  --ion-color-dark-shade: #0a0a0b;
+  --ion-color-dark-tint: #232324;
+
+  --ion-color-danger: #dc2626;
+  --ion-color-danger-rgb: 220, 38, 38;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #c22121;
+  --ion-color-danger-tint: #e03c3c;
+
+  --ion-color-success: #15803d;
+  --ion-color-success-rgb: 21, 128, 61;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #127136;
+  --ion-color-success-tint: #2c8d50;
+
+  color-scheme: light;
+}
+
+html.pf-dark {
+  --pf-bg: #0b0b0c;
+  --pf-surface: #161618;
+  --pf-surface-2: #202023;
+  --pf-ink: #f4f4f5;
+  --pf-muted: #a1a1aa;
+  --pf-line: #2a2a2e;
+  --pf-hero: #1a1a1d;
+  --pf-hero-ink: #f4f4f5;
+  --pf-hero-muted: #a1a1aa;
+  --pf-hero-line: #2e2e33;
+  --pf-inv: #f4f4f5;
+  --pf-on-inv: #0b0b0c;
+  --pf-accent-soft: #16204a;
+  --pf-ok: #4ade80;
+  --pf-ok-bg: #0f2a1a;
+  --pf-warn: #fbbf24;
+  --pf-warn-bg: #3a2a0a;
+  --pf-danger: #f87171;
+  --pf-danger-bg: #3a1212;
+  --pf-scrim: rgba(0, 0, 0, 0.6);
+
+  --ion-background-color-rgb: 11, 11, 12;
+  --ion-text-color-rgb: 244, 244, 245;
+  --ion-backdrop-color: #000000;
+
+  --ion-color-dark: #f4f4f5;
+  --ion-color-dark-rgb: 244, 244, 245;
+  --ion-color-dark-contrast: #0b0b0c;
+  --ion-color-dark-contrast-rgb: 11, 11, 12;
+  --ion-color-dark-shade: #d7d7d8;
+  --ion-color-dark-tint: #f5f5f6;
+
+  --ion-color-danger: #f87171;
+  --ion-color-danger-rgb: 248, 113, 113;
+  --ion-color-danger-contrast: #0b0b0c;
+  --ion-color-danger-contrast-rgb: 11, 11, 12;
+
+  color-scheme: dark;
+}

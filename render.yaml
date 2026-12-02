@@ -1,0 +1,57 @@
+# Render Blueprint – privremeni test sa nekoliko korisnika (besplatni planovi).
+# Jedan web servis služi i aplikaciju i API (isti domen → refresh kolačić SameSite=strict radi i na iPhone-u).
+# Ograničenja besplatnog plana: servis zaspi posle 15 min bez saobraćaja (spolja ga budi pinger na /api/health),
+# baza se briše 30 dana posle pravljenja. Mejlovi se ne šalju (MAIL_MODE=memory).
+
+databases:
+  - name: pocket-fitness-db
+    plan: free
+    region: frankfurt
+    databaseName: pocketfitness
+    user: pocketfitness
+    postgresMajorVersion: '17'
+    # Samo interni pristup (sa servisa); spolja baza nije dostupna.
+    ipAllowList: []
+
+services:
+  - type: web
+    name: pocket-fitness
+    runtime: node
+    plan: free
+    region: frankfurt
+    autoDeploy: true
+    # Dev zavisnosti trebaju za build (Angular, esbuild, Prisma CLI za migracije pri startu).
+    buildCommand: >-
+      npm ci --include=dev &&
+      npm run db:generate -w @pf/api &&
+      npm run build -w @pf/web &&
+      npm run build -w @pf/api
+    # Migracije → produkcijski seed (admin + zajednička biblioteka, idempotentno) → server.
+    startCommand: npm run start:prod -w @pf/api
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: '24'
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: DATABASE_URL
+        fromDatabase:
+          name: pocket-fitness-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: 'true'
+      - key: MAIL_MODE
+        value: memory
+      - key: WEB_DIR
+        value: ../web/dist/web/browser
+      # Unosi se ručno pri pravljenju (ne čuvaju se u repozitorijumu).
+      - key: SEED_ADMIN_EMAIL
+        sync: false
+      - key: SEED_ADMIN_PASSWORD
+        sync: false
+      - key: SEED_ADMIN_NAME
+        sync: false

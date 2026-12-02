@@ -1,0 +1,177 @@
+import { z } from 'zod';
+import { DateOnly } from './common.js';
+import { WorkoutFocus } from './library.js';
+
+/** P7: Uživo · Online uživo (opcioni link za poziv) · Samostalni trening. */
+export const SessionType = z.enum(['IN_PERSON', 'ONLINE_LIVE', 'SELF_GUIDED']);
+export type SessionType = z.infer<typeof SessionType>;
+
+export const SessionStatus = z.enum(['SCHEDULED', 'COMPLETED', 'CANCELLED', 'MISSED']);
+export type SessionStatus = z.infer<typeof SessionStatus>;
+
+export const RescheduleStatus = z.enum(['PENDING', 'ACCEPTED', 'REJECTED', 'CANCELLED']);
+export type RescheduleStatus = z.infer<typeof RescheduleStatus>;
+
+/** Kopija treninga u sesiji; `key` vežbe je stabilan i koristi se za čekiranje. */
+export const SessionWorkout = z.object({
+  name: z.string(),
+  description: z.string().nullable(),
+  focuses: z.array(WorkoutFocus),
+  blocks: z.array(
+    z.object({
+      title: z.string(),
+      items: z.array(
+        z.object({
+          note: z.string().nullable(),
+          exercises: z.array(
+            z.object({
+              key: z.string(),
+              exerciseId: z.uuid(),
+              name: z.string(),
+              videoUrl: z.string().nullable(),
+              prescription: z.string(),
+            }),
+          ),
+        }),
+      ),
+    }),
+  ),
+});
+export type SessionWorkout = z.infer<typeof SessionWorkout>;
+
+const Person = z.object({ id: z.uuid(), name: z.string() });
+
+export const SessionSummary = z.object({
+  id: z.uuid(),
+  type: SessionType,
+  status: SessionStatus,
+  /** Lokalni datum klijenta. */
+  date: DateOnly,
+  /** null = bez termina (ceo dan). */
+  startAt: z.iso.datetime().nullable(),
+  endAt: z.iso.datetime().nullable(),
+  title: z.string().nullable(),
+  workoutName: z.string().nullable(),
+  coach: Person,
+  client: Person,
+  meetingUrl: z.string().nullable(),
+  progress: z.object({ done: z.number().int(), total: z.number().int() }),
+  commentCount: z.number().int(),
+  pendingReschedule: z.boolean(),
+});
+export type SessionSummary = z.infer<typeof SessionSummary>;
+
+export const SessionList = z.object({ items: z.array(SessionSummary) });
+export type SessionList = z.infer<typeof SessionList>;
+
+export const SessionListQuery = z.object({
+  from: DateOnly,
+  to: DateOnly,
+  clientId: z.uuid().optional(),
+});
+export type SessionListQuery = z.input<typeof SessionListQuery>;
+
+export const Comment = z.object({
+  id: z.uuid(),
+  author: Person,
+  body: z.string(),
+  createdAt: z.iso.datetime(),
+  editedAt: z.iso.datetime().nullable(),
+  mine: z.boolean(),
+});
+export type Comment = z.infer<typeof Comment>;
+
+export const RescheduleRequest = z.object({
+  id: z.uuid(),
+  status: RescheduleStatus,
+  date: DateOnly,
+  startAt: z.iso.datetime().nullable(),
+  endAt: z.iso.datetime().nullable(),
+  message: z.string().nullable(),
+  createdAt: z.iso.datetime(),
+});
+export type RescheduleRequest = z.infer<typeof RescheduleRequest>;
+
+/** Šta trenutni korisnik sme da uradi sa sesijom (pravila P10 – server je jedini izvor istine). */
+export const SessionPermissions = z.object({
+  complete: z.boolean(),
+  cancel: z.boolean(),
+  reschedule: z.boolean(),
+  requestReschedule: z.boolean(),
+  respondToRequest: z.boolean(),
+  markMissed: z.boolean(),
+  edit: z.boolean(),
+  check: z.boolean(),
+  comment: z.boolean(),
+});
+export type SessionPermissions = z.infer<typeof SessionPermissions>;
+
+export const SessionDetail = SessionSummary.extend({
+  notes: z.string().nullable(),
+  workout: SessionWorkout.nullable(),
+  checks: z.array(z.string()),
+  comments: z.array(Comment),
+  pendingRequest: RescheduleRequest.nullable(),
+  completedAt: z.iso.datetime().nullable(),
+  cancelledAt: z.iso.datetime().nullable(),
+  cancelReason: z.string().nullable(),
+  missedAt: z.iso.datetime().nullable(),
+  missedAuto: z.boolean(),
+  can: SessionPermissions,
+});
+export type SessionDetail = z.infer<typeof SessionDetail>;
+
+/** Termin: lokalni datum (bez termina) ili tačan početak + trajanje. */
+const When = {
+  date: DateOnly,
+  startAt: z.iso.datetime().optional(),
+  durationMin: z.number().int().min(10).max(480).optional(),
+};
+
+export const CreateSessionsBody = z
+  .object({
+    /** Više klijenata odjednom → po jedna sesija za svakog (P6). */
+    clientIds: z.array(z.uuid()).min(1).max(30),
+    type: SessionType,
+    ...When,
+    title: z.string().trim().max(80).optional(),
+    notes: z.string().trim().max(2000).optional(),
+    meetingUrl: z
+      .string()
+      .trim()
+      .max(500)
+      .refine((v) => /^https?:\/\//i.test(v), { message: 'Must be an http(s) link' })
+      .optional(),
+    workoutTemplateId: z.uuid().optional(),
+  })
+  .refine((b) => !b.startAt || b.durationMin, {
+    message: 'durationMin is required with startAt',
+    path: ['durationMin'],
+  });
+export type CreateSessionsBody = z.input<typeof CreateSessionsBody>;
+
+export const UpdateSessionBody = z.object({
+  title: z.string().trim().max(80).nullable().optional(),
+  notes: z.string().trim().max(2000).nullable().optional(),
+  meetingUrl: z
+    .string()
+    .trim()
+    .max(500)
+    .refine((v) => /^https?:\/\//i.test(v), { message: 'Must be an http(s) link' })
+    .nullable()
+    .optional(),
+  /** Zamena treninga drugim šablonom. */
+  workoutTemplateId: z.uuid().nullable().optional(),
+});
+export type UpdateSessionBody = z.input<typeof UpdateSessionBody>;
+
+export const RescheduleBody = z.object(When);
+export type RescheduleBody = z.input<typeof RescheduleBody>;
+
+export const RescheduleRequestBody = z.object({ ...When, message: z.string().trim().max(500).optional() });
+export type RescheduleRequestBody = z.input<typeof RescheduleRequestBody>;
+
+export const CancelSessionBody = z.object({ reason: z.string().trim().max(500).optional() });
+export const CheckBody = z.object({ checked: z.boolean() });
+export const CommentBody = z.object({ body: z.string().trim().min(1).max(2000) });
+export const SaveAsTemplateBody = z.object({ name: z.string().trim().min(1).max(80) });

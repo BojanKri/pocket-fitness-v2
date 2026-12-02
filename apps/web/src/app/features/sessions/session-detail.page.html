@@ -1,0 +1,324 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button [defaultHref]="backHref" text="" /></ion-buttons>
+    @if (s(); as x) {
+      @if (x.can.edit || x.can.cancel || x.can.markMissed || (coachView && x.workout)) {
+        <ion-buttons slot="end">
+          <button
+            type="button"
+            class="pf-icon-btn"
+            [attr.aria-label]="'common.more' | transloco"
+            (click)="more()"
+          >
+            <pf-icon name="more" />
+          </button>
+        </ion-buttons>
+      }
+    }
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <div class="pf-page">
+    @if (session.isLoading() && !s()) {
+      <div class="pf-skeleton" style="height: 120px"></div>
+      <div class="pf-skeleton" style="height: 260px"></div>
+    } @else if (session.error() || !s()) {
+      <pf-empty-state icon="alert" [title]="'errors.NOT_FOUND' | transloco" />
+    } @else {
+      @let x = s()!;
+      <header class="pf-stack pf-stack--sm">
+        <div class="pf-between" style="justify-content: flex-start; gap: 6px; flex-wrap: wrap">
+          <span class="pf-pill" [class]="statusPill[x.status]">{{
+            'sessions.status.' + x.status | transloco
+          }}</span>
+          <span class="pf-pill"
+            ><pf-icon [name]="typeIcon[x.type]" [size]="14" />
+            {{ 'sessions.type.' + x.type | transloco }}</span
+          >
+        </div>
+        <h1 class="pf-h1">{{ title() }}</h1>
+        <div class="pf-between" style="justify-content: flex-start; gap: 10px">
+          <pf-avatar [name]="coachView ? x.client.name : x.coach.name" [size]="32" />
+          <span class="pf-text pf-muted">{{ coachView ? x.client.name : x.coach.name }}</span>
+        </div>
+      </header>
+
+      <div class="pf-card when">
+        <pf-icon name="calendar" [stroke]="1.75" />
+        <span class="pf-h3">{{ whenText(x) }}</span>
+      </div>
+
+      @if (x.status === 'MISSED' && x.missedAuto) {
+        <p class="pf-small pf-muted">{{ 'sessions.missedAuto' | transloco }}</p>
+      }
+      @if (x.status === 'CANCELLED' && x.cancelReason) {
+        <p class="pf-small pf-muted">
+          {{
+            x.cancelReason === 'COACHING_ENDED'
+              ? ('sessions.reasonCOACHING_ENDED' | transloco)
+              : x.cancelReason
+          }}
+        </p>
+      }
+
+      @if (x.type === 'ONLINE_LIVE' && x.meetingUrl && x.status === 'SCHEDULED') {
+        <a class="pf-btn pf-btn--accent" [href]="x.meetingUrl" target="_blank" rel="noopener noreferrer">
+          <pf-icon name="video" [size]="18" /> {{ 'sessions.join' | transloco }}
+        </a>
+      }
+
+      @if (x.pendingRequest; as req) {
+        <div class="pf-card pf-card--warn">
+          <span class="pf-h3">{{ 'sessions.pending.title' | transloco }}</span>
+          <p class="pf-text" style="margin: 0">
+            {{
+              (coachView ? 'sessions.pending.coach' : 'sessions.pending.client')
+                | transloco: { name: x.client.name, when: whenText(req) }
+            }}
+          </p>
+          @if (req.message) {
+            <p class="pf-text pf-muted" style="margin: 0">“{{ req.message }}”</p>
+          }
+          <div class="pf-between">
+            @if (x.can.respondToRequest) {
+              <button
+                type="button"
+                class="pf-btn pf-btn--outline pf-btn--sm"
+                style="flex: 1"
+                (click)="respond('reject')"
+                [disabled]="busy()"
+              >
+                {{ 'sessions.pending.reject' | transloco }}
+              </button>
+              <button
+                type="button"
+                class="pf-btn pf-btn--sm"
+                style="flex: 1"
+                (click)="respond('accept')"
+                [disabled]="busy()"
+              >
+                {{ 'sessions.pending.accept' | transloco }}
+              </button>
+            } @else if (!coachView) {
+              <button
+                type="button"
+                class="pf-btn pf-btn--outline pf-btn--sm"
+                (click)="respond('withdraw')"
+                [disabled]="busy()"
+              >
+                {{ 'sessions.pending.withdraw' | transloco }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      @if (x.can.complete || x.can.reschedule || x.can.requestReschedule) {
+        <div class="pf-stack pf-stack--sm">
+          @if (x.can.complete) {
+            <button type="button" class="pf-btn" (click)="complete()" [disabled]="busy()">
+              @if (busy()) {
+                <ion-spinner name="crescent" />
+              } @else {
+                <pf-icon name="check" [size]="18" /> {{ 'sessions.actions.complete' | transloco }}
+              }
+            </button>
+          }
+          <div class="pf-between">
+            @if (x.can.reschedule) {
+              <button
+                type="button"
+                class="pf-btn pf-btn--secondary"
+                style="flex: 1"
+                (click)="sheet.set('reschedule')"
+              >
+                <pf-icon name="clock" [size]="18" /> {{ 'sessions.actions.reschedule' | transloco }}
+              </button>
+            } @else if (x.can.requestReschedule) {
+              <button
+                type="button"
+                class="pf-btn pf-btn--secondary"
+                style="flex: 1"
+                (click)="sheet.set('request')"
+              >
+                <pf-icon name="clock" [size]="18" /> {{ 'sessions.actions.requestReschedule' | transloco }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      @if (x.notes) {
+        <section class="pf-stack pf-stack--sm">
+          <h2 class="pf-eyebrow">{{ 'sessions.notes' | transloco }}</h2>
+          <p class="pf-text" style="white-space: pre-line; margin: 0">{{ x.notes }}</p>
+        </section>
+      }
+
+      <!-- Trening -->
+      <section class="pf-stack">
+        <div class="pf-between">
+          <h2 class="pf-eyebrow">{{ 'sessions.workout' | transloco }}</h2>
+          @if (progress().total) {
+            <span class="pf-small pf-muted">{{ 'sessions.progress' | transloco: progress() }}</span>
+          }
+        </div>
+        @if (progress().total) {
+          <div
+            class="bar"
+            role="progressbar"
+            [attr.aria-valuenow]="progress().done"
+            aria-valuemin="0"
+            [attr.aria-valuemax]="progress().total"
+          >
+            <span [style.width.%]="(progress().done / progress().total) * 100"></span>
+          </div>
+        }
+        @if (!x.workout || !progress().total) {
+          <p class="pf-text pf-muted">{{ 'sessions.noWorkout' | transloco }}</p>
+        } @else {
+          @for (b of x.workout.blocks; track $index) {
+            <div class="wblock">
+              <h3 class="wblock__title">{{ b.title }}</h3>
+              @for (it of b.items; track $index; let ii = $index) {
+                @for (e of it.exercises; track e.key; let ei = $index) {
+                  <div class="ex" [class.done]="checks().has(e.key)">
+                    @if (x.can.check) {
+                      <button
+                        type="button"
+                        class="check"
+                        role="checkbox"
+                        [attr.aria-checked]="checks().has(e.key)"
+                        [attr.aria-label]="'sessions.checkExercise' | transloco: { name: e.name }"
+                        (click)="toggle(e.key)"
+                      >
+                        @if (checks().has(e.key)) {
+                          <pf-icon name="check" [size]="16" [stroke]="3" />
+                        }
+                      </button>
+                    } @else {
+                      <span class="check" [class.static]="true" aria-hidden="true">
+                        @if (checks().has(e.key)) {
+                          <pf-icon name="check" [size]="16" [stroke]="3" />
+                        }
+                      </span>
+                    }
+                    <span class="ex__body">
+                      <span class="ex__name">
+                        @if (tag(b.items, ii, ei); as t) {
+                          <span class="ex__tag">{{ t }}</span>
+                        }
+                        {{ e.name }}
+                      </span>
+                      @if (e.prescription) {
+                        <span class="pf-small pf-muted">{{ e.prescription }}</span>
+                      }
+                    </span>
+                    @if (e.videoUrl) {
+                      <button
+                        type="button"
+                        class="pf-icon-btn pf-icon-btn--filled"
+                        [attr.aria-label]="'sessions.playVideo' | transloco: { name: e.name }"
+                        (click)="video.set({ url: e.videoUrl, name: e.name })"
+                      >
+                        <pf-icon name="play" [size]="18" />
+                      </button>
+                    }
+                  </div>
+                }
+                @if (it.note) {
+                  <p class="pf-small pf-muted note">{{ it.note }}</p>
+                }
+              }
+            </div>
+          }
+        }
+      </section>
+
+      <!-- Komentari (P16) -->
+      <section class="pf-stack">
+        <h2 class="pf-eyebrow">{{ 'sessions.comments' | transloco }}</h2>
+        @if (!x.comments.length) {
+          <p class="pf-small pf-muted">{{ 'sessions.noComments' | transloco }}</p>
+        }
+        @for (c of x.comments; track c.id) {
+          <button type="button" class="comment" [class.mine]="c.mine" (click)="commentActions(c)">
+            <pf-avatar [name]="c.author.name" [size]="32" />
+            <span class="comment__body">
+              <span class="pf-small">
+                <strong>{{ c.mine ? ('sessions.you' | transloco) : c.author.name }}</strong>
+                <span class="pf-muted">
+                  · {{ ago(c.createdAt) }}
+                  @if (c.editedAt) {
+                    · {{ 'sessions.edited' | transloco }}
+                  }
+                </span>
+              </span>
+              <span class="pf-text" style="white-space: pre-line">{{ c.body }}</span>
+            </span>
+          </button>
+        }
+        @if (x.can.comment) {
+          <div class="composer">
+            <textarea
+              class="pf-input"
+              rows="1"
+              maxlength="2000"
+              [placeholder]="'sessions.commentPlaceholder' | transloco"
+              [value]="commentText()"
+              (input)="commentText.set($any($event.target).value)"
+              [attr.aria-label]="'sessions.commentPlaceholder' | transloco"
+            ></textarea>
+            <button
+              type="button"
+              class="pf-btn pf-btn--sm"
+              (click)="sendComment()"
+              [disabled]="busy() || !commentText().trim()"
+            >
+              {{ 'sessions.send' | transloco }}
+            </button>
+          </div>
+        }
+      </section>
+    }
+  </div>
+
+  <ion-modal
+    class="pf-sheet"
+    [isOpen]="sheet() !== null"
+    [initialBreakpoint]="1"
+    [breakpoints]="[0, 1]"
+    (didDismiss)="sheet.set(null)"
+  >
+    <ng-template>
+      <div class="pf-page sheet">
+        @if (s(); as x) {
+          <pf-when-form
+            [mode]="sheet() === 'request' ? 'request' : 'reschedule'"
+            [fromTomorrow]="x.status === 'MISSED'"
+            [initial]="x"
+            [busy]="busy()"
+            (submitted)="submitWhen($event)"
+          />
+        }
+      </div>
+    </ng-template>
+  </ion-modal>
+
+  <ion-modal
+    class="pf-sheet"
+    [isOpen]="video() !== null"
+    [initialBreakpoint]="1"
+    [breakpoints]="[0, 1]"
+    (didDismiss)="video.set(null)"
+  >
+    <ng-template>
+      <div class="pf-page sheet">
+        @if (video(); as v) {
+          <h2 class="pf-h2">{{ v.name }}</h2>
+          <pf-video [url]="v.url" [title]="v.name" />
+        }
+      </div>
+    </ng-template>
+  </ion-modal>
+</ion-content>

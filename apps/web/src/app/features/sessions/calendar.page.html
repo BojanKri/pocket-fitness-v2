@@ -1,0 +1,278 @@
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)"><ion-refresher-content /></ion-refresher>
+  <div class="pf-page pf-page--tab cal">
+    <div class="pf-between">
+      <button
+        type="button"
+        class="month-btn"
+        (click)="openMonth()"
+        [attr.aria-label]="'calendar.pickDate' | transloco"
+      >
+        <span class="pf-h1">{{ month() }}</span>
+        <pf-icon name="chevron" [size]="20" style="transform: rotate(90deg)" />
+      </button>
+      <span class="week-nav">
+        <button
+          type="button"
+          class="pf-icon-btn"
+          (click)="shiftWeek(-1)"
+          [attr.aria-label]="'calendar.prevWeek' | transloco"
+        >
+          <pf-icon name="back" />
+        </button>
+        <button
+          type="button"
+          class="pf-icon-btn"
+          (click)="shiftWeek(1)"
+          [attr.aria-label]="'calendar.nextWeek' | transloco"
+        >
+          <pf-icon name="chevron" />
+        </button>
+      </span>
+    </div>
+
+    @if (!coach) {
+      <a class="pf-card pf-card--outline library" routerLink="/exercises">
+        <span class="pf-row__icon"><pf-icon name="library" [stroke]="1.75" /></span>
+        <span class="pf-stack" style="gap: 2px; flex: 1">
+          <span class="pf-h3">{{ 'clientTraining.libraryTitle' | transloco }}</span>
+          <span class="pf-small pf-muted">{{ 'clientTraining.libraryText' | transloco }}</span>
+        </span>
+        <pf-icon name="chevron" [size]="18" />
+      </a>
+    }
+
+    <!-- Nedeljna traka sa zauzetošću dana -->
+    <div class="week" role="group">
+      @for (d of week(); track d) {
+        <button
+          type="button"
+          class="day"
+          [class.on]="d === selected()"
+          [class.today]="d === today()"
+          [attr.aria-pressed]="d === selected()"
+          [attr.aria-label]="dayLabel(d) + ', ' + ('calendar.load' | transloco: { n: loadPct(d) })"
+          (click)="selected.set(d)"
+        >
+          <span class="day__dow">{{ dow(d) }}</span>
+          <span class="day__num">{{ dayNum(d) }}</span>
+          <span class="day__bar"><span [style.width.%]="load(d) * 100"></span></span>
+          @if (dayHasWarn(d)) {
+            <span class="day__warn" aria-hidden="true"></span>
+          }
+        </button>
+      }
+    </div>
+
+    <div class="pf-between">
+      <pf-segmented
+        style="flex: 1"
+        [options]="[
+          { value: 'day', label: 'calendar.day' | transloco },
+          { value: 'agenda', label: 'calendar.agenda' | transloco },
+        ]"
+        [value]="view()"
+        (valueChange)="setView($event)"
+      />
+    </div>
+    <pf-chip-select
+      [options]="typeOptions()"
+      [multiple]="false"
+      [scroll]="true"
+      [value]="[filter() ?? 'ALL']"
+      (valueChange)="setFilter($event)"
+    />
+
+    @if (sessions.isLoading() && !valueOf(sessions)) {
+      <div class="pf-skeleton" style="height: 320px"></div>
+    } @else if (view() === 'day') {
+      <h2 class="pf-eyebrow">{{ dayLabel(selected()) }}</h2>
+      @if (untimed().length) {
+        <div class="untimed">
+          <span class="pf-small pf-muted">{{ 'calendar.noTimeRow' | transloco }}</span>
+          @for (s of untimed(); track s.id) {
+            <button
+              type="button"
+              class="chip-session"
+              [class.dim]="s.status !== 'SCHEDULED'"
+              (click)="open(s)"
+            >
+              <pf-icon [name]="typeIcon[s.type]" [size]="16" />
+              <span>{{ heading(s) }}</span>
+              @if (attention(s)) {
+                <span class="warn-dot" aria-hidden="true"></span>
+              }
+            </button>
+          }
+        </div>
+      }
+      <!-- Vremenska osa -->
+      <div class="timeline" [style.height.px]="(hours().length - 1) * 60" (click)="scheduleAt($event)">
+        @for (h of hours(); track h; let i = $index) {
+          <div class="hour" [style.top.px]="i * 60">
+            <span>{{ (h < 10 ? '0' : '') + h }}:00</span>
+          </div>
+        }
+        @if (selected() === today() && nowTop() >= 0 && nowTop() <= (hours().length - 1) * 60) {
+          <div class="now" [style.top.px]="nowTop()" aria-hidden="true"></div>
+        }
+        @for (p of placed(); track p.s.id) {
+          <button
+            type="button"
+            class="block"
+            [class.done]="p.s.status === 'COMPLETED'"
+            [class.dim]="p.s.status === 'CANCELLED'"
+            [class.warn]="attention(p.s)"
+            [style.top.px]="p.top"
+            [style.height.px]="p.height"
+            [style.left]="'calc(' + gutter + 'px + (100% - ' + (gutter + 4) + 'px) * ' + p.col / p.cols + ')'"
+            [style.width]="'calc((100% - ' + (gutter + 4) + 'px) / ' + p.cols + ' - 4px)'"
+            (click)="$event.stopPropagation(); open(p.s)"
+          >
+            <span class="block__title"
+              ><pf-icon [name]="typeIcon[p.s.type]" [size]="14" /> {{ time(p.s) }} {{ heading(p.s) }}</span
+            >
+            @if (p.height >= 40) {
+              <span class="block__sub">{{ sub(p.s) }}</span>
+            }
+          </button>
+        }
+      </div>
+    } @else {
+      <!-- Agenda za nedelju -->
+      @let days = week();
+      @if (!hasWeekItems()) {
+        <pf-empty-state icon="calendar" [title]="'calendar.emptyWeek' | transloco" />
+      }
+      @for (d of days; track d) {
+        @if (byDay().get(d); as items) {
+          <section class="agenda-day" [class.is-today]="d === today()">
+            <h2 class="pf-eyebrow">{{ dayLabel(d) }}</h2>
+            <div class="agenda-list">
+              @for (s of items; track s.id) {
+                <ion-item-sliding #sliding [disabled]="s.status !== 'SCHEDULED' && s.status !== 'MISSED'">
+                  <ion-item
+                    lines="none"
+                    [button]="true"
+                    [detail]="false"
+                    (click)="open(s)"
+                    class="agenda-item"
+                    [class.dim]="s.status === 'CANCELLED' || s.status === 'COMPLETED'"
+                  >
+                    <span class="agenda-time">{{ range(s) }}</span>
+                    <span class="agenda-main">
+                      <span class="pf-h3">{{ heading(s) }}</span>
+                      <span class="pf-small pf-muted">
+                        <pf-icon [name]="typeIcon[s.type]" [size]="13" /> {{ sub(s) }}
+                        @if (s.progress.done) {
+                          · {{ 'sessions.progress' | transloco: s.progress }}
+                        }
+                      </span>
+                    </span>
+                    @if (s.status !== 'SCHEDULED') {
+                      <span class="pf-pill" [class]="statusPill[s.status]">{{
+                        'sessions.status.' + s.status | transloco
+                      }}</span>
+                    } @else if (attention(s)) {
+                      <span class="warn-dot" aria-hidden="true"></span>
+                    }
+                  </ion-item>
+                  <ion-item-options side="end">
+                    @if (coach || s.type === 'SELF_GUIDED' || s.status === 'MISSED') {
+                      <ion-item-option color="dark" (click)="quickReschedule(s, sliding)">{{
+                        'sessions.actions.reschedule' | transloco
+                      }}</ion-item-option>
+                    }
+                    <ion-item-option color="danger" (click)="quickCancel(s, sliding)">{{
+                      'sessions.actions.cancel' | transloco
+                    }}</ion-item-option>
+                  </ion-item-options>
+                </ion-item-sliding>
+              }
+            </div>
+          </section>
+        }
+      }
+    }
+  </div>
+
+  @if (coach) {
+    <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+      <ion-fab-button
+        color="dark"
+        (click)="newSession()"
+        [attr.aria-label]="'calendar.newSession' | transloco"
+        ><pf-icon name="plus" [size]="26"
+      /></ion-fab-button>
+    </ion-fab>
+  }
+
+  <!-- Izbor datuma (mesec) -->
+  <ion-modal
+    class="pf-sheet"
+    [isOpen]="monthOpen()"
+    [initialBreakpoint]="1"
+    [breakpoints]="[0, 1]"
+    (didDismiss)="monthOpen.set(false)"
+  >
+    <ng-template>
+      <div class="pf-page sheet">
+        <div class="pf-between">
+          <h2 class="pf-h2">{{ monthTitle() }}</h2>
+          <span class="week-nav">
+            <button
+              type="button"
+              class="pf-icon-btn"
+              (click)="shiftMonth(-1)"
+              [attr.aria-label]="'calendar.prevMonth' | transloco"
+            >
+              <pf-icon name="back" />
+            </button>
+            <button
+              type="button"
+              class="pf-icon-btn"
+              (click)="shiftMonth(1)"
+              [attr.aria-label]="'calendar.nextMonth' | transloco"
+            >
+              <pf-icon name="chevron" />
+            </button>
+          </span>
+        </div>
+        <div class="month">
+          @for (c of monthDays().slice(0, 7); track c.date) {
+            <span class="month__dow" aria-hidden="true">{{ dow(c.date) }}</span>
+          }
+          @for (c of monthDays(); track c.date) {
+            <button
+              type="button"
+              class="month__day"
+              [class.other]="!c.inMonth"
+              [class.on]="c.date === monthPick()"
+              [class.today]="c.date === today()"
+              [attr.aria-pressed]="c.date === monthPick()"
+              (click)="monthPick.set(c.date)"
+            >
+              {{ dayNum(c.date) }}
+              <span class="month__dots">
+                @for (x of dots(c.date); track $index) {
+                  <span></span>
+                }
+                @if (monthCounts().get(c.date)?.warn) {
+                  <span class="warn"></span>
+                }
+              </span>
+            </button>
+          }
+        </div>
+        <div class="month-actions">
+          <button type="button" class="pf-btn pf-btn--outline" (click)="applyMonth(today())">
+            {{ 'calendar.today' | transloco }}
+          </button>
+          <button type="button" class="pf-btn" (click)="applyMonth(monthPick())">
+            {{ 'calendar.show' | transloco: { date: pickLabel() } }}
+          </button>
+        </div>
+      </div>
+    </ng-template>
+  </ion-modal>
+</ion-content>

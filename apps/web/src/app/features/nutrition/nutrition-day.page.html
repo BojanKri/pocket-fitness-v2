@@ -1,0 +1,258 @@
+@if (coachMode()) {
+  <ion-header class="ion-no-border">
+    <ion-toolbar>
+      <ion-buttons slot="start"><ion-back-button defaultHref="/t/clients" text="" /></ion-buttons>
+      <ion-title>{{ 'nutrition.readOnly' | transloco }}</ion-title>
+    </ion-toolbar>
+  </ion-header>
+}
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)"><ion-refresher-content /></ion-refresher>
+  <div class="pf-page" [class.pf-page--tab]="!coachMode()">
+    <div class="pf-between">
+      @if (!coachMode()) {
+        <h1 class="pf-h1">{{ 'tabs.nutrition' | transloco }}</h1>
+      }
+      <span class="day-nav">
+        <button
+          type="button"
+          class="pf-icon-btn"
+          (click)="shift(-1)"
+          [attr.aria-label]="'nutrition.previous' | transloco"
+        >
+          <pf-icon name="back" />
+        </button>
+        <span class="pf-h3">{{ dateLabel() }}</span>
+        <button
+          type="button"
+          class="pf-icon-btn"
+          (click)="shift(1)"
+          [attr.aria-label]="'nutrition.next' | transloco"
+        >
+          <pf-icon name="chevron" />
+        </button>
+      </span>
+    </div>
+
+    @if (day.isLoading() && !d()) {
+      <div class="pf-skeleton" style="height: 160px"></div>
+      <div class="pf-skeleton" style="height: 220px"></div>
+    } @else if (d(); as x) {
+      <pf-macro-summary [totals]="x.totals" [goal]="x.goal" />
+      <div class="pf-between">
+        @if ((x.editable && (!x.goal || x.goal.source === 'SELF')) || coachMode()) {
+          <button type="button" class="pf-btn pf-btn--ghost pf-btn--sm" (click)="setGoal()">
+            <pf-icon name="target" [size]="16" />
+            {{ (coachMode() ? 'nutrition.setCoachGoal' : 'nutrition.setGoal') | transloco }}
+          </button>
+        }
+        <span class="water">
+          <span class="pf-small water__label"
+            ><pf-icon name="water" [size]="16" /> {{ 'nutrition.water' | transloco }}
+            <strong>{{ x.waterMl }} ml</strong></span
+          >
+          @if (x.editable) {
+            <button
+              type="button"
+              class="pf-icon-btn pf-icon-btn--filled"
+              (click)="water(-250)"
+              aria-label="−250 ml"
+              [disabled]="x.waterMl === 0"
+            >
+              −
+            </button>
+            <button
+              type="button"
+              class="pf-icon-btn pf-icon-btn--filled"
+              (click)="water(250)"
+              aria-label="+250 ml"
+            >
+              <pf-icon name="plus" [size]="18" />
+            </button>
+          }
+        </span>
+      </div>
+
+      <!-- Plan za danas -->
+      @if (x.plan; as plan) {
+        <section class="pf-stack">
+          <div class="pf-between">
+            <h2 class="pf-eyebrow">{{ 'nutrition.planToday' | transloco }}</h2>
+            <a class="pf-link pf-small" [routerLink]="['/meal-plans', plan.id]">{{
+              'nutrition.fullPlan' | transloco
+            }}</a>
+          </div>
+          @if (x.variants.length > 1) {
+            <pf-chip-select
+              [options]="variantOptions()"
+              [multiple]="false"
+              [scroll]="true"
+              [value]="x.variantKey ? [x.variantKey] : []"
+              (valueChange)="variant.set($event[0] ?? null)"
+            />
+          }
+          @for (m of x.meals; track m.key) {
+            @let o = selected(m);
+            <article class="pf-card meal" [class.logged]="!!m.loggedOptionKey">
+              <div class="pf-between">
+                <span class="pf-h3"
+                  >{{ m.name }}
+                  @if (m.time) {
+                    <span class="pf-muted pf-small"> · {{ m.time }}</span>
+                  }
+                </span>
+                <span class="pf-small"
+                  ><strong>{{ o.macros.kcal }}</strong> kcal</span
+                >
+              </div>
+              @if (m.options.length > 1) {
+                <pf-chip-select
+                  [options]="optionChips(m)"
+                  [multiple]="false"
+                  [scroll]="true"
+                  [value]="[o.key]"
+                  (valueChange)="pick(m, $event[0])"
+                />
+              }
+              <ul class="items">
+                @for (i of o.items; track $index) {
+                  <li>
+                    <span>{{ foodLabel(i.food) }}</span><span class="pf-muted">{{
+                      amount({ amount: i.amount, unit: i.food.unit })
+                    }}</span>
+                  </li>
+                }
+              </ul>
+              <span class="pf-small pf-muted">{{ line(o.macros) }}</span>
+              @if (x.editable) {
+                @if (m.loggedOptionKey === o.key) {
+                  <button
+                    type="button"
+                    class="pf-btn pf-btn--sm done"
+                    aria-pressed="true"
+                    (click)="toggleMeal(m)"
+                    [disabled]="busy()"
+                  >
+                    <pf-icon name="check" [size]="16" /> {{ 'nutrition.logged' | transloco }}
+                  </button>
+                } @else {
+                  <button type="button" class="pf-btn pf-btn--sm" (click)="toggleMeal(m)" [disabled]="busy()">
+                    <pf-icon name="plus" [size]="16" /> {{ 'nutrition.logMeal' | transloco }}
+                  </button>
+                }
+              } @else if (m.loggedOptionKey) {
+                <span class="pf-pill pf-pill--ok" style="align-self: flex-start">{{
+                  'nutrition.logged' | transloco
+                }}</span>
+              }
+            </article>
+          }
+        </section>
+      } @else if (x.editable) {
+        <pf-empty-state
+          icon="nutrition"
+          [title]="'nutrition.noPlanTitle' | transloco"
+          [text]="'nutrition.noPlanText' | transloco"
+        />
+      }
+
+      <!-- Dnevnik -->
+      <section class="pf-stack">
+        <div class="pf-between">
+          <h2 class="pf-eyebrow">{{ 'nutrition.diary' | transloco }}</h2>
+          @if (x.editable && !x.entries.length) {
+            <button type="button" class="pf-link pf-small" (click)="copyYesterday()">
+              {{ 'nutrition.copyYesterday' | transloco }}
+            </button>
+          }
+        </div>
+        @if (!x.entries.length) {
+          <p class="pf-small pf-muted">{{ 'nutrition.empty' | transloco }}</p>
+        }
+        @for (g of groups(); track g.name) {
+          <div class="group">
+            <div class="pf-between">
+              <span class="pf-h3">{{ g.name }}</span><span class="pf-small pf-muted"
+                >{{ round(g.kcal) }} kcal</span
+              >
+            </div>
+            <ul class="pf-list">
+              @for (e of g.items; track e.id) {
+                <li>
+                  <button type="button" class="pf-row" (click)="entryActions(e)" [disabled]="!x.editable">
+                    <span class="pf-row__body">
+                      <span class="pf-row__title">{{ e.name }}</span>
+                      <span class="pf-row__sub">{{ amount(e) }} · {{ line(e.macros) }}</span>
+                    </span>
+                    <span class="pf-row__end">{{ round(e.macros.kcal) }} kcal</span>
+                  </button>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+        @if (x.editable) {
+          <button type="button" class="pf-btn pf-btn--secondary" (click)="openAdd()">
+            <pf-icon name="plus" [size]="18" /> {{ 'nutrition.addFood' | transloco }}
+          </button>
+        }
+      </section>
+
+      @if (x.editable) {
+        <button type="button" class="pf-row reminder" (click)="setReminder()">
+          <span class="pf-row__icon"><pf-icon name="bell" [stroke]="1.75" /></span>
+          <span class="pf-row__body">
+            <span class="pf-row__title">{{ 'nutrition.reminder' | transloco }}</span>
+            <span class="pf-row__sub">{{ x.reminderTime ?? ('nutrition.reminderOff' | transloco) }}</span>
+          </span>
+          <span class="pf-row__end"><pf-icon name="chevron" [size]="18" /></span>
+        </button>
+        <a class="pf-row reminder" routerLink="/foods">
+          <span class="pf-row__icon"><pf-icon name="nutrition" [stroke]="1.75" /></span>
+          <span class="pf-row__body">
+            <span class="pf-row__title">{{ 'library.foods' | transloco }}</span>
+            <span class="pf-row__sub">{{ 'foods.manageHint' | transloco }}</span>
+          </span>
+          <span class="pf-row__end"><pf-icon name="chevron" [size]="18" /></span>
+        </a>
+      }
+    }
+  </div>
+
+  <!-- Dodavanje namirnice -->
+  <ion-modal
+    [isOpen]="adding()"
+    [initialBreakpoint]="0.92"
+    [breakpoints]="[0, 0.92]"
+    (didDismiss)="adding.set(false)"
+  >
+    <ng-template>
+      <div class="pf-page sheet">
+        <div class="pf-field">
+          <span class="pf-field__label">{{ 'nutrition.meal' | transloco }}</span>
+          <pf-chip-select
+            [options]="mealChips()"
+            [multiple]="false"
+            [scroll]="true"
+            [value]="[addMeal()]"
+            (valueChange)="addMeal.set($event[0] ?? addMeal())"
+          />
+        </div>
+        @if (addFood(); as f) {
+          <button
+            type="button"
+            class="pf-link pf-small"
+            style="align-self: flex-start"
+            (click)="addFood.set(null)"
+          >
+            ← {{ 'nutrition.pickFood' | transloco }}
+          </button>
+          <pf-amount-form [food]="f" [initial]="f.servingSize ?? 100" (confirm)="confirmAdd($event)" />
+        } @else {
+          <h2 class="pf-h2">{{ 'nutrition.pickFood' | transloco }}</h2>
+          <pf-food-picker (picked)="addFood.set($event)" />
+        }
+      </div>
+    </ng-template>
+  </ion-modal>
+</ion-content>

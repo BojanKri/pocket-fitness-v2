@@ -1,0 +1,122 @@
+.when {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+}
+.bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--pf-line);
+  overflow: hidden;
+  span {
+    display: block;
+    height: 100%;
+    background: var(--pf-accent);
+    transition: width 0.2s;
+  }
+}
+.wblock {
+  border-radius: 20px;
+  background: var(--pf-surface);
+  padding: 6px 4px;
+  &__title {
+    margin: 8px 12px 4px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--pf-muted);
+  }
+}
+.ex {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 8px 10px 12px;
+  &__body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  &__name {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  &__tag {
+    display: inline-block;
+    margin-right: 4px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: var(--pf-accent);
+    color: var(--pf-on-accent);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  &.done .ex__name {
+    color: var(--pf-muted);
+  }
+}
+.check {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border: 2px solid var(--pf-line);
+  border-radius: 9px;
+  background: var(--pf-bg);
+  color: var(--pf-on-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  .done & {
+    background: var(--pf-accent);
+    border-color: var(--pf-accent);
+  }
+  &.static {
+    cursor: default;
+  }
+}
+.note {
+  margin: 0 12px 8px 52px;
+}
+.comment {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  color: var(--pf-ink);
+  cursor: default;
+  &.mine {
+    cursor: pointer;
+  }
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 14px;
+    border-radius: 16px;
+    background: var(--pf-surface);
+    flex: 1;
+  }
+}
+.composer {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  textarea {
+    min-height: 48px;
+    padding: 12px 14px;
+  }
+}
+.sheet {
+  padding-top: 28px;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  min-height: 0;
+}

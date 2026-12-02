@@ -1,0 +1,1160 @@
+{
+  "app": {
+    "offline": "No internet connection"
+  },
+  "common": {
+    "home": "Go home",
+    "continue": "Continue",
+    "back": "Back",
+    "save": "Save",
+    "saved": "Saved",
+    "cancel": "Cancel",
+    "ok": "OK",
+    "done": "Done",
+    "retry": "Try again",
+    "search": "Search",
+    "edit": "Edit",
+    "delete": "Delete",
+    "more": "More options",
+    "close": "Close"
+  },
+  "tabs": {
+    "today": "Today",
+    "training": "Training",
+    "nutrition": "Nutrition",
+    "checkin": "Check-in",
+    "profile": "Profile",
+    "calendar": "Calendar",
+    "clients": "Clients",
+    "library": "Library"
+  },
+  "soon": {
+    "training": {
+      "title": "Training is coming soon",
+      "text": "Your scheduled sessions, exercise videos and a checklist of what you did will live here."
+    },
+    "nutrition": {
+      "title": "Nutrition is coming soon",
+      "text": "Your coach's meal plan, a food log and progress toward your daily target."
+    },
+    "checkin": {
+      "title": "Check-ins are coming soon",
+      "text": "Short questionnaires so your coach knows how you're doing."
+    },
+    "calendar": {
+      "title": "Calendar is coming soon",
+      "text": "Schedule sessions for clients – day timeline and agenda."
+    },
+    "library": {
+      "title": "Library is coming soon",
+      "text": "Exercises, workout templates, foods and check-in templates."
+    }
+  },
+  "welcome": {
+    "title": "Coach and client, in one place",
+    "text": "Training, nutrition and check-ins – everything you need to do today, on one screen.",
+    "f1": {
+      "title": "Sessions in your calendar",
+      "text": "Your coach schedules, you see what and when."
+    },
+    "f2": {
+      "title": "Meal plan and macros",
+      "text": "Your coach's plan and a one-tap food log."
+    },
+    "f3": {
+      "title": "Check-ins and progress",
+      "text": "Short questionnaires so your coach can track progress."
+    },
+    "createAccount": "Create account",
+    "login": "Log in",
+    "haveCode": "I have an invite code"
+  },
+  "auth": {
+    "email": "Email",
+    "password": "Password",
+    "loginTitle": "Welcome back",
+    "sessionExpired": "Your session has expired. Please log in again.",
+    "login": "Log in",
+    "forgot": "Forgot password?",
+    "noAccount": "No account yet?",
+    "register": "Create account",
+    "haveAccount": "Already have an account?",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
+  },
+  "register": {
+    "whoTitle": "Who are you?",
+    "whoText": "Choose how you'll use the app.",
+    "role": {
+      "CLIENT": {
+        "title": "Client",
+        "text": "I train with a coach and follow a plan"
+      },
+      "COACH": {
+        "title": "Coach",
+        "text": "I coach clients – training, nutrition and check-ins"
+      }
+    },
+    "clientTitle": "Create account",
+    "coachTitle": "Coach account",
+    "coachText": "After signing up, your account waits for approval. We'll let you know once it's active.",
+    "joiningCoach": "You're joining coach {{name}}",
+    "name": "Full name",
+    "passwordHint": "At least 8 characters.",
+    "headline": "Short bio (optional)",
+    "headlinePlaceholder": "e.g. Personal trainer · Belgrade",
+    "inviteCode": "Invite code",
+    "inviteHint": "Optional. Your coach can also invite you later.",
+    "submit": "Create account",
+    "changeRole": "Change choice"
+  },
+  "forgot": {
+    "title": "Reset password",
+    "text": "Enter your account email and we'll send you a reset link.",
+    "submit": "Send link",
+    "sentTitle": "Check your email",
+    "sentText": "If the account exists, we've sent a reset link. It's valid for 1 hour.",
+    "backToLogin": "Back to log in",
+    "devMailbox": "Open local mailbox (dev)"
+  },
+  "reset": {
+    "title": "Set a new password",
+    "newPassword": "New password",
+    "confirm": "Repeat password",
+    "submit": "Save password",
+    "doneTitle": "Password changed",
+    "doneText": "Log in with your new password. All other sessions were signed out.",
+    "requestNew": "Request a new link"
+  },
+  "invite": {
+    "title": "{{name}} invites you to train together",
+    "b1": {
+      "title": "Sessions in your calendar",
+      "text": "See what and when you train, with exercise videos."
+    },
+    "b2": {
+      "title": "Meal plan and macros",
+      "text": "Your coach's plan and a one-tap food log."
+    },
+    "b3": {
+      "title": "Check-ins and progress",
+      "text": "Short questionnaires so your coach knows how you feel."
+    },
+    "createAccount": "Create account",
+    "haveAccount": "I have an account — log in",
+    "accept": "Accept invite",
+    "accepted": "You're now connected with {{name}}",
+    "validDays": "Personal invite · valid for {{n}} more days",
+    "forClientsOnly": "Invites are for clients. You're logged in as a coach.",
+    "alreadyHasCoach": "You already train with {{name}}. To switch coaches, end the coaching in your Profile first.",
+    "enterCode": "Enter invite code",
+    "notFoundTitle": "Invite not found",
+    "notFoundText": "Check the link or code, or ask your coach for a new invite.",
+    "status": {
+      "ACCEPTED": {
+        "title": "Invite already used",
+        "text": "This invite has been accepted. Ask {{name}} for a new one."
+      },
+      "REVOKED": {
+        "title": "Invite revoked",
+        "text": "{{name}} revoked this invite."
+      },
+      "EXPIRED": {
+        "title": "Invite expired",
+        "text": "Invites are valid for 7 days. Ask {{name}} for a new one."
+      }
+    }
+  },
+  "inviteCode": {
+    "title": "Invite code",
+    "text": "Enter the 8-character code your coach sent you."
+  },
+  "onboarding": {
+    "skip": "Skip",
+    "stepOf": "Step {{n}} of {{total}}",
+    "finish": "Finish",
+    "about": {
+      "title": "About you",
+      "text": "Helps your coach tailor your plan. You can change everything later."
+    },
+    "body": {
+      "title": "Height and weight",
+      "text": "Your starting weight is the baseline for tracking progress."
+    },
+    "goal": {
+      "title": "What's your main goal?",
+      "text": "Your coach sees your answer and adjusts the plan. You can change it later."
+    },
+    "experience": {
+      "title": "How long have you been training?",
+      "text": "So your coach knows where to start."
+    },
+    "health": {
+      "title": "Health and diet",
+      "text": "Injuries, health notes and foods you don't eat. Only your coach sees them."
+    }
+  },
+  "profileForm": {
+    "birthDate": "Date of birth",
+    "sex": "Sex",
+    "height": "Height",
+    "weight": "Starting weight",
+    "goal": "Goal",
+    "goalText": "Goal details (optional)",
+    "goalTextPlaceholder": "e.g. I want to run a half marathon by June",
+    "experience": "Experience",
+    "healthNotes": "Injuries and health notes",
+    "healthNotesPlaceholder": "e.g. Left knee surgery in 2023",
+    "allergies": "Allergies and foods you don't eat",
+    "allergiesPlaceholder": "e.g. Peanuts, lactose"
+  },
+  "enum": {
+    "role": {
+      "COACH": "Coach",
+      "CLIENT": "Client"
+    },
+    "sex": {
+      "MALE": "Male",
+      "FEMALE": "Female"
+    },
+    "goal": {
+      "LOSE_FAT": {
+        "title": "Lose fat",
+        "sub": "Less body fat, better shape"
+      },
+      "BUILD_MUSCLE": {
+        "title": "Build muscle",
+        "sub": "More size and strength"
+      },
+      "RECOMPOSITION": {
+        "title": "Recomposition",
+        "sub": "Less fat, more muscle"
+      },
+      "GET_STRONGER": {
+        "title": "Get stronger",
+        "sub": "Heavier main lifts"
+      },
+      "IMPROVE_FITNESS": {
+        "title": "Fitness",
+        "sub": "Endurance and energy"
+      },
+      "HEALTH": {
+        "title": "Health and mobility",
+        "sub": "No pain, better posture"
+      },
+      "OTHER": {
+        "title": "Something else",
+        "sub": "Describe it below"
+      }
+    },
+    "experience": {
+      "BEGINNER": {
+        "title": "Beginner",
+        "sub": "Less than 6 months of regular training"
+      },
+      "INTERMEDIATE": {
+        "title": "Intermediate",
+        "sub": "6 months to 2 years"
+      },
+      "ADVANCED": {
+        "title": "Advanced",
+        "sub": "More than 2 years"
+      }
+    },
+    "muscle": {
+      "CHEST": "Chest",
+      "BACK": "Back",
+      "LATS": "Lats",
+      "TRAPS": "Traps",
+      "SHOULDERS": "Shoulders",
+      "BICEPS": "Biceps",
+      "TRICEPS": "Triceps",
+      "FOREARMS": "Forearms",
+      "CORE": "Core",
+      "OBLIQUES": "Obliques",
+      "LOWER_BACK": "Lower back",
+      "GLUTES": "Glutes",
+      "QUADS": "Quads",
+      "HAMSTRINGS": "Hamstrings",
+      "CALVES": "Calves",
+      "ADDUCTORS": "Adductors",
+      "ABDUCTORS": "Abductors",
+      "HIP_FLEXORS": "Hip flexors",
+      "FULL_BODY": "Full body"
+    },
+    "pattern": {
+      "PUSH": "Push",
+      "PULL": "Pull",
+      "SQUAT": "Squat",
+      "HINGE": "Hinge",
+      "LUNGE": "Lunge",
+      "CARRY": "Carry",
+      "ROTATION": "Rotation",
+      "CORE": "Core",
+      "CARDIO": "Cardio",
+      "MOBILITY": "Mobility",
+      "ISOLATION": "Isolation"
+    },
+    "equipment": {
+      "BODYWEIGHT": "Bodyweight",
+      "BARBELL": "Barbell",
+      "DUMBBELL": "Dumbbells",
+      "KETTLEBELL": "Kettlebell",
+      "CABLE": "Cable",
+      "MACHINE": "Machine",
+      "BAND": "Band",
+      "SMITH": "Smith machine",
+      "BENCH": "Bench",
+      "BALL": "Ball",
+      "OTHER": "Other"
+    },
+    "focus": {
+      "PUSH": "Push",
+      "PULL": "Pull",
+      "LEGS": "Legs",
+      "UPPER": "Upper body",
+      "LOWER": "Lower body",
+      "FULL_BODY": "Full body",
+      "CORE": "Core",
+      "CARDIO": "Cardio",
+      "MOBILITY": "Mobility"
+    }
+  },
+  "today": {
+    "hello": "Hi, {{name}}",
+    "yourCoach": "Your coach",
+    "noSessionTitle": "No training today",
+    "noSessionText": "When your coach schedules a session, you'll see it here.",
+    "noCoachEyebrow": "Waiting for a coach",
+    "noCoachTitle": "Connect with your coach",
+    "noCoachText": "Ask your coach for an invite link or code. Meanwhile, you can fill in your profile.",
+    "coachRequests": "Coach requests: {{n}}",
+    "coachRequestsText": "Waiting for your approval",
+    "clientsCount": "Active clients: {{n}}",
+    "inviteTitle": "Invite a client",
+    "inviteText": "Send a personal link or code. The client signs up and is connected to you right away.",
+    "noAgendaTitle": "Your schedule is coming soon",
+    "noAgendaText": "Today's sessions and everything that needs attention will be here.",
+    "coachSessions": "Today's sessions",
+    "attention": "Needs attention",
+    "needsOutcome": "Mark the outcome: {{name}}",
+    "request": "Reschedule request: {{name}}",
+    "noSessionsToday": "No sessions today",
+    "clientNext": "Today's training",
+    "allCalm": "All under control – nothing is waiting for you.",
+    "now": "now",
+    "next": "next",
+    "allDay": "all day",
+    "newCheckin": "{{name}} submitted a check-in",
+    "inactive": "{{name}} inactive for {{n}} days",
+    "lastActive": "Last active {{when}}",
+    "neverActive": "Has not opened the app yet",
+    "seeCalendar": "See your schedule in the calendar",
+    "checkinToday": "Due today by 11:59 pm",
+    "checkinLate": "Past due – you can still send it",
+    "checkinMany": "To fill in: {{n}}",
+    "nutrition": "Nutrition today",
+    "openNutrition": "Open",
+    "planVariant": "Plan for today: {{name}}",
+    "logMeal": "Log meal: {{name}}",
+    "unlogMeal": "Undo meal: {{name}}",
+    "showMore": "Show {{n}} more"
+  },
+  "pending": {
+    "PENDING": {
+      "title": "Waiting for approval",
+      "text": "Thanks, {{name}}! We'll let you know as soon as an admin approves your coach account."
+    },
+    "REJECTED": {
+      "title": "Request not approved",
+      "text": "Your coach account wasn't approved. Contact the administrator if you have questions."
+    },
+    "check": "Check again",
+    "stillPending": "Still waiting for approval"
+  },
+  "profile": {
+    "logout": "Log out",
+    "myData": "My details",
+    "myDataSub": "Height, goal, health",
+    "myDataText": "Your coach sees these details and uses them for your plan.",
+    "coachSection": "Coach",
+    "endCoaching": "End coaching",
+    "endCoachingConfirmTitle": "End coaching?",
+    "endCoachingConfirmText": "Upcoming sessions with {{name}} will be cancelled. Your history stays saved.",
+    "endCoachingDone": "Coaching ended"
+  },
+  "install": {
+    "title": "Install the app",
+    "sub": "Faster to open, with notifications",
+    "iosSteps": "In Safari, tap Share (square with an arrow), then “Add to Home Screen”. On iPhone, notifications only work from the installed app."
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "theme": "Appearance",
+    "themes": {
+      "SYSTEM": "Match phone",
+      "LIGHT": "Light",
+      "DARK": "Dark"
+    },
+    "timezone": "Time zone",
+    "timezoneText": "Reminders and deadlines (e.g. check-in by 23:59) use this time zone.",
+    "useDeviceTz": "Use phone time zone ({{tz}})"
+  },
+  "password": {
+    "title": "Change password",
+    "text": "After the change, all other devices will be signed out.",
+    "current": "Current password",
+    "changed": "Password changed",
+    "wrongCurrent": "Current password is wrong"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "readAll": "Mark all read",
+    "emptyTitle": "No notifications",
+    "emptyText": "Updates about invites, approvals and, soon, sessions will appear here.",
+    "unread": "Unread",
+    "unreadCount": "Unread: {{n}}",
+    "types": {
+      "COACH_REQUEST": "{{coachName}} requested a coach account",
+      "COACH_APPROVED": "Your coach account was approved",
+      "COACH_REJECTED": "Your coach account wasn't approved",
+      "INVITE_ACCEPTED": "{{clientName}} accepted your invite",
+      "COACHING_ENDED_byCoach": "{{coachName}} ended the coaching",
+      "COACHING_ENDED_byClient": "{{clientName}} ended the coaching",
+      "SESSION_SCHEDULED": "{{coachName}} scheduled a session: {{what}}, {{when}}",
+      "SESSION_CANCELLED_byCoach": "{{coachName}} cancelled the session on {{when}}",
+      "SESSION_CANCELLED_byClient": "{{clientName}} cancelled the session on {{when}}",
+      "SESSION_RESCHEDULED_byCoach": "{{coachName}} moved the session to {{whenNew}}",
+      "SESSION_RESCHEDULED_byClient": "{{clientName}} moved the session to {{whenNew}}",
+      "SESSION_COMPLETED": "{{clientName}} completed: {{what}}",
+      "SESSION_MISSED_client": "The session on {{when}} was marked as missed",
+      "SESSION_MISSED_coach": "{{clientName}} missed a self-guided session on {{when}}",
+      "SESSION_REMINDER": "Session starts in 30 min ({{time}}): {{what}}",
+      "SESSION_OUTCOME_REMINDER": "Mark the outcome: {{clientName}}, {{when}}",
+      "RESCHEDULE_REQUESTED": "{{clientName}} asks to move the session to {{whenNew}}",
+      "RESCHEDULE_ACCEPTED": "{{coachName}} accepted the move to {{whenNew}}",
+      "RESCHEDULE_REJECTED": "{{coachName}} declined moving the session on {{when}}",
+      "SESSION_COMMENT": "{{authorName}}: {{preview}}",
+      "MEAL_PLAN_ASSIGNED": "{{coachName}} assigned you a meal plan: {{planName}}",
+      "MEAL_PLAN_COMMENT": "{{authorName}}: {{preview}}",
+      "NUTRITION_REMINDER": "Good morning! Check today's meal plan.",
+      "CHECKIN_ASSIGNED": "{{coachName}} assigned you a check-in: {{name}}",
+      "CHECKIN_SUBMITTED": "{{clientName}} submitted a check-in: {{name}}",
+      "CHECKIN_SUBMITTED_late": "{{clientName}} submitted a check-in (late): {{name}}",
+      "CHECKIN_REMINDER": "Check-ins to fill in: {{count}}",
+      "CHECKIN_COMMENT": "{{authorName}}: {{preview}}"
+    }
+  },
+  "clients": {
+    "invite": "Invite",
+    "active": "Active",
+    "ended": "Former",
+    "emptyTitle": "No clients yet",
+    "emptyText": "Send an invite – the client signs up and is connected to you right away.",
+    "emptyEndedTitle": "No former clients",
+    "emptyEndedText": "Clients you stop coaching stay here, with their full history.",
+    "since": "Client since {{date}}",
+    "endedOn": "Coaching ended {{date}}",
+    "endCoaching": "End coaching",
+    "endConfirmTitle": "End coaching with {{name}}?",
+    "endConfirmText": "Upcoming sessions will be cancelled. The client and history stay in the “Former” archive.",
+    "ended_toast": "Coaching with {{name}} ended",
+    "nutrition": "Nutrition (food log)",
+    "plans": "Meal plans",
+    "scheduleSession": "Schedule a session",
+    "checkins": "Check-in"
+  },
+  "invites": {
+    "title": "Invites",
+    "new": "New invite",
+    "text": "Every invite is personal: valid for 7 days and usable once.",
+    "emptyTitle": "No invites",
+    "emptyText": "Create an invite and send it to a client.",
+    "untitled": "Invite",
+    "status": {
+      "PENDING": "Pending",
+      "ACCEPTED": "Accepted",
+      "REVOKED": "Revoked",
+      "EXPIRED": "Expired"
+    },
+    "createdTitle": "Your invite is ready",
+    "createdText": "Send the link to your client or read out the code.",
+    "share": "Share link",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "forName": "Who is it for? (optional)",
+    "forNamePlaceholder": "e.g. Mina",
+    "forNameHint": "Only you see this, so you know who you sent it to.",
+    "create": "Create invite",
+    "expires": "valid until {{date}}",
+    "acceptedOn": "Accepted {{date}}",
+    "shareText": "Join me on Pocket Fitness. Invite code: {{code}}",
+    "revoke": "Revoke invite",
+    "revoked": "Invite revoked"
+  },
+  "admin": {
+    "title": "Coach requests",
+    "status": {
+      "PENDING": "Pending",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected"
+    },
+    "empty": {
+      "PENDING": "No new requests",
+      "APPROVED": "No approved coaches",
+      "REJECTED": "No rejected requests"
+    },
+    "requested": "Requested {{when}}",
+    "approve": "Approve",
+    "reject": "Reject",
+    "rejectTitle": "Reject {{name}}?",
+    "reasonPlaceholder": "Reason (optional)",
+    "approved": "{{name}} approved",
+    "rejected": "Request rejected"
+  },
+  "validation": {
+    "required": "Required",
+    "email": "Enter a valid email",
+    "minlength": "At least {{n}} characters",
+    "maxlength": "At most {{n}} characters",
+    "min": "At least {{n}}",
+    "max": "At most {{n}}",
+    "pattern": "Invalid format",
+    "mismatch": "Passwords don't match",
+    "birthDate": "Invalid date"
+  },
+  "errors": {
+    "NETWORK": "Can't reach the server. Check your connection and try again.",
+    "BAD_REQUEST": "Invalid request",
+    "VALIDATION": "Please check the entered data",
+    "UNAUTHORIZED": "Please log in again",
+    "FORBIDDEN": "You don't have access to this",
+    "NOT_FOUND": "Not found",
+    "CONFLICT": "Already exists or already done",
+    "RATE_LIMITED": "Too many attempts. Wait a moment and try again.",
+    "INTERNAL": "Something went wrong. Please try again.",
+    "EMAIL_TAKEN": "An account with this email already exists",
+    "INVALID_CREDENTIALS": "Wrong email or password",
+    "TOKEN_INVALID": "The link is invalid or has expired",
+    "COACH_NOT_APPROVED": "Coach account isn't approved yet",
+    "INVITE_INVALID": "This invite isn't valid",
+    "INVITE_EXPIRED": "This invite has expired",
+    "ALREADY_HAS_COACH": "You already have a coach",
+    "NOT_A_CLIENT": "Clients only",
+    "EXERCISE_NOT_AVAILABLE": "Some exercise is no longer available",
+    "SESSION_ACTION_NOT_ALLOWED": "This action isn't allowed right now",
+    "INVALID_TIME": "Pick a time in the future (a missed session from tomorrow on)",
+    "FOOD_NOT_AVAILABLE": "Some food is no longer available",
+    "CHECKIN_CLOSED": "This check-in is closed."
+  },
+  "push": {
+    "title": "Phone notifications",
+    "promptText": "Turn them on to get updates even when the app is closed – new invites, approvals and, soon, sessions.",
+    "enable": "Turn on notifications",
+    "disable": "Turn off on this device",
+    "notNow": "Not now",
+    "enabled": "Notifications are on",
+    "failed": "Couldn't turn on notifications. Please try again.",
+    "state": {
+      "on": "On for this device.",
+      "off": "Off. Turn them on to get updates even when the app is closed.",
+      "denied": "Notifications are blocked in your browser settings. Allow them for this site and try again.",
+      "unsupported": "This browser (or dev mode without a service worker) doesn't support notifications.",
+      "needs-install": "On iPhone, notifications only work from the installed app: Share → “Add to Home Screen”."
+    }
+  },
+  "library": {
+    "title": "Library",
+    "workouts": "Workouts",
+    "exercises": "Exercises",
+    "newWorkout": "New workout",
+    "newExercise": "New exercise",
+    "showArchived": "Archive",
+    "stats": "Blocks: {{blocks}} · Exercises: {{exercises}}",
+    "emptyWorkoutsTitle": "No workouts yet",
+    "emptyWorkoutsText": "Build a workout once and schedule it for clients as often as you need.",
+    "emptyArchiveTitle": "Archive is empty",
+    "duplicate": "Duplicate",
+    "duplicateName": "Copy – {{name}}",
+    "duplicated": "Copy created",
+    "archive": "Archive",
+    "unarchive": "Restore from archive",
+    "archivedToast": "Archived",
+    "unarchivedToast": "Restored",
+    "deleteTitle": "Delete workout?",
+    "deleteText": "This can't be undone. Already scheduled sessions stay as they are.",
+    "deleted": "Workout deleted",
+    "source": {
+      "ALL": "All",
+      "MINE": "Mine",
+      "SHARED": "Shared",
+      "COACH": "From coach"
+    },
+    "badge": {
+      "SHARED": "Shared",
+      "MINE": "Mine",
+      "COACH": "From coach",
+      "ARCHIVED": "Archived"
+    },
+    "allMuscles": "All muscles",
+    "foods": "Foods",
+    "newFood": "New food",
+    "checkins": "Check-in"
+  },
+  "exercise": {
+    "noVideo": "No video yet",
+    "addVideo": "Add video",
+    "openVideo": "Open video",
+    "muscles": "Muscles",
+    "pattern": "Movement pattern",
+    "equipment": "Equipment",
+    "description": "Description",
+    "copy": "Copy to my exercises",
+    "copied": "Copied to your exercises – you can edit it now",
+    "openCopy": "Open my copy",
+    "sharedHint": "Shared exercises are maintained by the admin. Copy it to customize.",
+    "emptyTitle": "No exercises",
+    "emptyText": "Try a different search or filter.",
+    "recent": "Recently used",
+    "all": "All exercises",
+    "newTitle": "New exercise",
+    "editTitle": "Edit exercise",
+    "name": "Name",
+    "namePlaceholder": "e.g. Bulgarian Split Squat",
+    "descriptionPlaceholder": "Technique, what to watch out for…",
+    "videoUrl": "Video link",
+    "videoHint": "YouTube, Vimeo, Loom or Dailymotion link",
+    "searchYoutube": "Search on YouTube",
+    "shared": "Add to the shared library (visible to all coaches)",
+    "saved": "Exercise saved",
+    "invalidVideo": "Enter a link starting with http:// or https://"
+  },
+  "builder": {
+    "newTitle": "New workout",
+    "editTitle": "Workout",
+    "name": "Name",
+    "namePlaceholder": "e.g. Push A — strength",
+    "description": "Note (optional)",
+    "focus": "Focus",
+    "addBlock": "Add block",
+    "addExercise": "Exercise",
+    "quickBlocks": "Add basic blocks",
+    "quickBlocksText": "Warm-up · Main · Finisher",
+    "blocks": {
+      "warmup": "Warm-up",
+      "main": "Main",
+      "finisher": "Finisher",
+      "n": "Block {{n}}"
+    },
+    "superset": "Superset",
+    "rename": "Rename",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "deleteBlock": "Delete block",
+    "blockTitle": "Block name",
+    "blockOptions": "Options for block {{title}}",
+    "reorder": "Drag to reorder",
+    "emptyBlock": "This block is empty",
+    "itemTitle": "Exercise",
+    "supersetTitle": "Superset",
+    "prescription": "Sets × reps",
+    "prescriptionPlaceholder": "e.g. 4 × 8 @ 60 kg · rest 90 s",
+    "note": "Note for this item",
+    "addToSuperset": "Add to superset",
+    "remove": "Remove",
+    "deleteItem": "Delete item",
+    "saved": "Workout saved",
+    "unsavedTitle": "Unsaved changes",
+    "unsavedText": "If you leave, your changes will be lost.",
+    "discard": "Discard changes",
+    "keepEditing": "Keep editing",
+    "nameRequired": "Enter a workout name",
+    "pickTitle": "Choose an exercise",
+    "archivedExercise": "archived"
+  },
+  "clientTraining": {
+    "sessionsTitle": "Scheduled sessions are coming soon",
+    "sessionsText": "When your coach schedules a session, you'll see the exercises here and check off what you did.",
+    "libraryTitle": "Exercise library",
+    "libraryText": "Your coach's exercises and the shared library, with videos."
+  },
+  "sessions": {
+    "untitled": "session",
+    "title": "Session",
+    "type": {
+      "IN_PERSON": "In person",
+      "ONLINE_LIVE": "Online live",
+      "SELF_GUIDED": "Self-guided"
+    },
+    "typeShort": {
+      "IN_PERSON": "in person",
+      "ONLINE_LIVE": "online",
+      "SELF_GUIDED": "self-guided"
+    },
+    "status": {
+      "SCHEDULED": "Scheduled",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled",
+      "MISSED": "Missed"
+    },
+    "allDay": "all day",
+    "progress": "{{done}}/{{total}} done",
+    "join": "Join",
+    "with": "with {{name}}",
+    "actions": {
+      "complete": "Complete session",
+      "cancel": "Cancel",
+      "reschedule": "Reschedule",
+      "requestReschedule": "Request a new time",
+      "markMissed": "Mark as missed",
+      "edit": "Edit",
+      "saveAsTemplate": "Save as workout"
+    },
+    "cancelTitle": "Cancel this session?",
+    "cancelReason": "Reason (optional)",
+    "keep": "No",
+    "done": {
+      "cancelled": "Session cancelled",
+      "completed": "Session completed",
+      "missed": "Marked as missed",
+      "rescheduled": "Session rescheduled",
+      "requestSent": "Request sent to your coach",
+      "accepted": "New time accepted",
+      "rejected": "Request declined",
+      "withdrawn": "Request withdrawn",
+      "saved": "Saved",
+      "templateSaved": "Saved to your library"
+    },
+    "pending": {
+      "title": "Reschedule request",
+      "coach": "{{name}} asks for a new time: {{when}}",
+      "client": "Waiting for your coach to confirm: {{when}}",
+      "accept": "Accept",
+      "reject": "Decline",
+      "withdraw": "Withdraw request"
+    },
+    "workout": "Workout",
+    "noWorkout": "Your coach hasn't added exercises yet.",
+    "notes": "Coach's note",
+    "comments": "Comments",
+    "noComments": "No comments yet.",
+    "commentPlaceholder": "Write a comment…",
+    "send": "Send",
+    "edited": "edited",
+    "you": "You",
+    "missedAuto": "Marked automatically – not completed by the end of the day.",
+    "reasonCOACHING_ENDED": "Coaching has ended.",
+    "templateName": "Workout name",
+    "playVideo": "Play video: {{name}}",
+    "checkExercise": "Done: {{name}}",
+    "when": {
+      "rescheduleTitle": "New time",
+      "requestTitle": "Request a new time",
+      "date": "Date",
+      "time": "Time",
+      "duration": "Duration",
+      "allDay": "No specific time (all day)",
+      "message": "Message to your coach (optional)",
+      "submit": "Save time",
+      "submitRequest": "Send request"
+    },
+    "editTitle": "Edit session",
+    "titleLabel": "Title (optional)",
+    "meetingUrl": "Video call link (optional)",
+    "changeWorkout": "Workout",
+    "keepWorkout": "Keep current",
+    "noWorkoutOption": "No workout"
+  },
+  "calendar": {
+    "day": "Day",
+    "agenda": "Agenda",
+    "filterAll": "All",
+    "today": "Today",
+    "show": "Show {{date}}",
+    "noTimeRow": "No set time",
+    "schedule": "Schedule",
+    "empty": "No sessions",
+    "emptyWeek": "No sessions this week",
+    "doneCount": "Completed: {{n}}",
+    "prevWeek": "Previous week",
+    "nextWeek": "Next week",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "pickDate": "Pick a date",
+    "newSession": "New session",
+    "load": "load {{n}}%",
+    "legendSessions": "sessions",
+    "legendWarn": "missed / reschedule request"
+  },
+  "newSession": {
+    "title": "New session",
+    "steps": {
+      "1": "Client & time",
+      "2": "Workout",
+      "3": "Review"
+    },
+    "clients": "Clients",
+    "clientsHint": "Several clients = a separate session for each, with the same workout.",
+    "noClients": "You don't have active clients yet – send an invite first.",
+    "type": "Session type",
+    "date": "Date",
+    "otherDate": "Another date",
+    "allDay": "No specific time (all day)",
+    "time": "Start",
+    "duration": "Duration",
+    "busy": "Busy at that time",
+    "meetingUrl": "Video call link (optional)",
+    "workout": "Workout",
+    "noWorkout": "No workout – I'll add it later",
+    "sessionTitle": "Title (optional)",
+    "notes": "Note for the client (optional)",
+    "next": "Next",
+    "back": "Back",
+    "submit": "Schedule",
+    "submitN": "Schedule ({{n}})",
+    "scheduled": "Sessions scheduled: {{n}}",
+    "pickClient": "Pick at least one client",
+    "pickTime": "Pick a time or \"No specific time\"",
+    "review": {
+      "clients": "Clients",
+      "when": "When",
+      "type": "Type",
+      "workout": "Workout"
+    }
+  },
+  "nutrition": {
+    "remaining": "{{n}} kcal left",
+    "over": "{{n}} kcal over target",
+    "kcal": "kcal",
+    "protein": "Protein",
+    "carbs": "Carbs",
+    "fat": "Fat",
+    "short": {
+      "protein": "P",
+      "carbs": "C",
+      "fat": "F"
+    },
+    "goalSource": {
+      "COACH": "Coach's target",
+      "PLAN": "Target from plan",
+      "SELF": "My target"
+    },
+    "noGoal": "No target set",
+    "setGoal": "Set target",
+    "setCoachGoal": "Set client target",
+    "goalSaved": "Target saved",
+    "water": "Water",
+    "planToday": "Today's plan",
+    "fullPlan": "Full plan",
+    "option": "Option {{n}}",
+    "logMeal": "Add to log",
+    "logged": "Logged",
+    "diary": "Food log",
+    "empty": "Nothing logged for this day yet.",
+    "addFood": "Add food",
+    "copyYesterday": "Copy yesterday",
+    "copied": "Copied from yesterday",
+    "amount": "Amount",
+    "portion": "Serving",
+    "add": "Add",
+    "added": "Added to your log",
+    "editAmount": "Edit amount",
+    "meals": {
+      "breakfast": "Breakfast",
+      "snack": "Snack",
+      "lunch": "Lunch",
+      "dinner": "Dinner"
+    },
+    "meal": "Meal",
+    "reminder": "Morning reminder",
+    "reminderOff": "off",
+    "reminderSaved": "Reminder saved",
+    "reminderHint": "Reminder time (empty = off)",
+    "noPlanTitle": "You don't have a meal plan yet",
+    "noPlanText": "Keep a food log anyway – your coach sees what you log.",
+    "newFood": "New food",
+    "pickFood": "Choose a food",
+    "readOnly": "Client's food log",
+    "previous": "Previous day",
+    "next": "Next day"
+  },
+  "foods": {
+    "newTitle": "New food",
+    "editTitle": "Edit food",
+    "nameEn": "Name",
+    "nameSr": "Serbian name (optional)",
+    "brand": "Brand (optional)",
+    "per100": "Values per 100",
+    "units": {
+      "G": "g",
+      "ML": "ml"
+    },
+    "kcal": "Calories (kcal)",
+    "protein": "Protein (g)",
+    "carbs": "Carbohydrates (g)",
+    "fat": "Fat (g)",
+    "fiber": "Fiber (g, optional)",
+    "servingName": "Serving – name",
+    "servingNamePlaceholder": "e.g. 1 egg",
+    "servingSize": "Serving – amount",
+    "shared": "Add to the shared database (visible to everyone)",
+    "saved": "Food saved",
+    "source": {
+      "SHARED": "Shared",
+      "COACH": "From coach",
+      "MINE": "Mine"
+    },
+    "adopt": "Adopt into my foods",
+    "adopted": "Food added to your database",
+    "emptyTitle": "No foods",
+    "more": "Show more ({{n}})",
+    "readOnly": "You can’t edit this food",
+    "archive": "Archive",
+    "archiveTitle": "Archive this food?",
+    "archiveText": "It won’t be offered anymore. Existing entries and plans stay the same.",
+    "archived": "Food archived",
+    "manageHint": "Browse foods and manage your own"
+  },
+  "plans": {
+    "title": "Meal plans",
+    "new": "New plan",
+    "emptyTitle": "This client has no meal plan yet",
+    "status": {
+      "ACTIVE": "Active",
+      "ARCHIVED": "Archived"
+    },
+    "activate": "Activate",
+    "archive": "Archive",
+    "activated": "Plan is active",
+    "archived": "Plan archived",
+    "deleteTitle": "Delete plan?",
+    "deleted": "Plan deleted",
+    "name": "Plan name",
+    "namePlaceholder": "e.g. Plan – muscle gain",
+    "notes": "Note for the client",
+    "addVariant": "Variant",
+    "variantName": "Variant name",
+    "variantDefault": "Variant {{n}}",
+    "kind": {
+      "ANY": "Every day",
+      "TRAINING": "Training day",
+      "REST": "Rest day"
+    },
+    "targets": "Targets for this variant",
+    "totals": "Plan total (first options)",
+    "addMeal": "Add meal",
+    "mealName": "Meal name",
+    "time": "Time",
+    "addOption": "Option",
+    "addItem": "Food",
+    "insertTemplate": "Insert saved meal",
+    "saveAsTemplate": "Save as meal template",
+    "templateName": "Template name",
+    "templateSaved": "Meal template saved",
+    "rename": "Rename",
+    "duplicateVariant": "Duplicate variant",
+    "deleteVariant": "Delete variant",
+    "deleteMeal": "Delete meal",
+    "deleteOption": "Delete option",
+    "editMeal": "Edit meal",
+    "saved": "Plan saved",
+    "created": "Plan assigned to the client",
+    "emptyOption": "Add foods to this option.",
+    "emptyVariant": "Add the first meal.",
+    "nameRequired": "Enter a plan name",
+    "noTemplates": "No meal templates yet – save an option from a plan as a template.",
+    "copy": "copy",
+    "emptyText": "Create a plan with day variants (training / rest) and meal options.",
+    "variants": "Variants: {{n}}",
+    "updated": "updated {{date}}",
+    "one": "Meal plan",
+    "actions": "Plan actions"
+  },
+  "checkins": {
+    "title": "Check-in",
+    "assign": "Assign",
+    "assignTitle": "New check-in",
+    "editTitle": "Edit check-in",
+    "forClient": "For: {{name}}",
+    "fromTemplate": "From template",
+    "name": "Name",
+    "namePlaceholder": "e.g. Daily check-in",
+    "nameRequired": "Enter a name",
+    "questions": "Questions",
+    "questionsFutureOnly": "Question changes apply to check-ins that have not been submitted yet. Submitted answers keep their questions.",
+    "scheduleTitle": "Schedule",
+    "intervalDays": "Every how many days (2–30)",
+    "weekdays": "Days of the week",
+    "weekdaysRequired": "Pick at least one day",
+    "startDate": "Start",
+    "endDate": "End (optional)",
+    "rulesHint": "Due by 11:59 pm that day. It can still be sent as “late” for the next 2 days, then it is missed.",
+    "saveAsTemplate": "Also save as template",
+    "saved": "Check-in saved",
+    "assigned": "Check-in assigned to the client",
+    "actions": "Check-in actions",
+    "since": "from {{date}}",
+    "until": "until {{date}}",
+    "next": "next {{date}}",
+    "stats": {
+      "submitted": "submitted",
+      "late": "late",
+      "missed": "missed",
+      "open": "open"
+    },
+    "statsLine": "Submitted {{submitted}} · missed {{missed}} · open {{open}}",
+    "noInstances": "No due dates yet",
+    "answersTab": "Answers",
+    "trendTab": "Trend",
+    "edit": "Edit questions and schedule",
+    "pause": "Pause",
+    "resume": "Resume",
+    "end": "End",
+    "endTitle": "End this check-in?",
+    "endText": "The client will not get new due dates. Submitted answers stay.",
+    "done": {
+      "pause": "Check-in paused",
+      "resume": "Check-in resumed – due dates start today",
+      "end": "Check-in ended"
+    },
+    "assignmentStatus": {
+      "ACTIVE": "Active",
+      "PAUSED": "Paused",
+      "ENDED": "Ended"
+    },
+    "status": {
+      "PENDING": "Today",
+      "LATE": "Late",
+      "SUBMITTED": "Submitted",
+      "SUBMITTED_LATE": "Submitted (late)",
+      "MISSED": "Missed"
+    },
+    "recurrence": {
+      "DAILY": "Every day",
+      "EVERY_N_DAYS": "Every N days",
+      "WEEKDAYS": "Weekdays"
+    },
+    "schedule": {
+      "daily": "Every day",
+      "everyN": "Every {{n}} days"
+    },
+    "type": {
+      "TEXT": "Text",
+      "SINGLE": "Single choice",
+      "MULTI": "Multiple choice",
+      "SCALE": "Scale 1–10",
+      "NUMBER": "Number"
+    },
+    "stepOf": "Question {{n}} of {{total}}",
+    "optional": "optional",
+    "scaleLow": "1 – poor",
+    "scaleHigh": "10 – great",
+    "textPlaceholder": "Write your answer…",
+    "multiHint": "You can pick more than one.",
+    "review": "Review before sending",
+    "back": "Back",
+    "skip": "Skip",
+    "next_": "Next",
+    "submit": "Send",
+    "saveAnswers": "Save changes",
+    "sent": "Check-in sent to your coach",
+    "updated": "Answers updated",
+    "response": "Check-in",
+    "allAnswers": "All answers",
+    "editAnswers": "Edit answers (until {{date}})",
+    "fill": "Fill in",
+    "pendingHint": "Due today by 11:59 pm.",
+    "lateHint": "The due date has passed, but you can still send it until {{date}} (late).",
+    "missedHint": "The due date has passed – this check-in was missed.",
+    "waitingHint": "The client has not answered yet.",
+    "coachEmptyTitle": "No check-ins for this client",
+    "coachEmptyText": "Assign a questionnaire with a schedule – daily, every N days or on set weekdays.",
+    "toFill": "To fill in",
+    "allDone": "All done",
+    "noneTitle": "No check-ins",
+    "noneText": "When your coach assigns a questionnaire, it will show up here.",
+    "history": "History",
+    "mine": "My check-ins",
+    "reminder": "Morning check-in reminder",
+    "dueToday": "Due today by 11:59 pm",
+    "dueWas": "Was due {{date}} – you can still send it",
+    "editor": {
+      "add": "Add question",
+      "up": "Move up",
+      "down": "Move down",
+      "remove": "Remove question",
+      "label": "Question {{n}}",
+      "labelPlaceholder": "Question text",
+      "option": "Option {{n}}",
+      "addOption": "Option",
+      "removeOption": "Remove option",
+      "unit": "Unit (e.g. kg)",
+      "scaleHint": "The client picks a rating from 1 to 10.",
+      "required": "Required",
+      "noQuestions": "Add at least one question",
+      "emptyLabel": "Question {{n}} has no text",
+      "fewOptions": "Question {{n}} needs at least 2 options"
+    },
+    "trend": {
+      "notEnough": "The trend shows after at least two answers.",
+      "showTable": "Show as table",
+      "hideTable": "Hide table",
+      "date": "Date",
+      "value": "Value",
+      "noSeries": "No questions to chart",
+      "noSeriesText": "Trends are drawn for scale and number questions.",
+      "since": "{{delta}} since {{date}}"
+    },
+    "templates": {
+      "new": "New template",
+      "newShort": "New questionnaire",
+      "edit": "Questionnaire template",
+      "description": "Description (optional)",
+      "count": "Questions: {{n}}",
+      "emptyTitle": "No questionnaire templates",
+      "emptyText": "Create a template and assign it to clients in one tap.",
+      "copyHint": "Editing a template does not change check-ins already assigned.",
+      "saved": "Template saved",
+      "deleted": "Template deleted"
+    }
+  },
+  "clientProfile": {
+    "actions": "Client actions",
+    "tabs": "Profile sections",
+    "tab": {
+      "overview": "Overview",
+      "training": "Training",
+      "nutrition": "Nutrition",
+      "checkins": "Check-in"
+    },
+    "ended": "Former client",
+    "active": "active {{when}}",
+    "stats30": "Last 30 days",
+    "stat": {
+      "completed": "sessions done",
+      "missed": "missed",
+      "upcoming": "scheduled",
+      "checkins": "check-ins sent",
+      "checkinsMissed": "check-ins missed",
+      "foodLog": "days with food log (7 d)"
+    },
+    "profile": "Profile",
+    "noProfile": "The client has not filled in their profile yet.",
+    "age": "Age",
+    "notes": "Private notes",
+    "notesPlaceholder": "Injuries, habits, agreements… (only you can see this)",
+    "notesPrivate": "The client cannot see these notes.",
+    "notesSaved": "Notes saved",
+    "upcoming": "Upcoming",
+    "recent": "Recent",
+    "noUpcoming": "No scheduled sessions.",
+    "noRecent": "No sessions in the last 30 days.",
+    "todayMacros": "Today",
+    "diary": "Food log",
+    "diarySub": "Logged {{n}} of the last 7 days",
+    "noPlan": "No active plan",
+    "activePlan": "Active meal plan",
+    "createPlan": "Create a meal plan"
+  }
+}

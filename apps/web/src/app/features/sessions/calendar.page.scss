@@ -1,0 +1,325 @@
+.cal {
+  gap: 14px;
+  padding-bottom: 96px;
+}
+.month-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--pf-ink);
+  cursor: pointer;
+}
+.week-nav {
+  display: inline-flex;
+  margin-right: -10px;
+}
+.library {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  text-decoration: none;
+  color: inherit;
+}
+
+// Nedeljna traka
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 0 10px;
+  border: 1.5px solid transparent;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--pf-ink);
+  cursor: pointer;
+  &__dow {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--pf-muted);
+  }
+  &__num {
+    font-size: 17px;
+    font-weight: 700;
+  }
+  &__bar {
+    width: 60%;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--pf-line);
+    overflow: hidden;
+    span {
+      display: block;
+      height: 100%;
+      background: var(--pf-ink);
+    }
+  }
+  &__warn {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--pf-warn);
+  }
+  &.today {
+    border-color: var(--pf-ink);
+  }
+  &.on {
+    background: var(--pf-inv);
+    color: var(--pf-on-inv);
+    .day__dow {
+      color: inherit;
+      opacity: 0.7;
+    }
+    .day__bar {
+      background: rgba(127, 127, 127, 0.35);
+      span {
+        background: var(--pf-on-inv);
+      }
+    }
+  }
+}
+
+// Bez termina
+.untimed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.chip-session {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pf-surface);
+  color: var(--pf-ink);
+  font: 600 13px var(--pf-font);
+  cursor: pointer;
+  &.dim {
+    opacity: 0.55;
+  }
+}
+.warn-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--pf-warn);
+  flex: none;
+}
+
+// Vremenska osa
+.timeline {
+  position: relative;
+  margin-top: 8px;
+  cursor: pointer;
+}
+.hour {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--pf-line);
+  pointer-events: none;
+  span {
+    position: absolute;
+    top: -9px;
+    left: 0;
+    padding-right: 6px;
+    background: var(--pf-bg);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--pf-muted);
+    font-variant-numeric: tabular-nums;
+  }
+}
+.now {
+  position: absolute;
+  left: 44px;
+  right: 0;
+  height: 2px;
+  background: var(--pf-accent);
+  pointer-events: none;
+  z-index: 2;
+  &::before {
+    content: '';
+    position: absolute;
+    left: -5px;
+    top: -4px;
+    width: 10px;
+    height: 10px;
+    border-radius: 5px;
+    background: var(--pf-accent);
+  }
+}
+.block {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 10px;
+  border: 1px solid var(--pf-surface);
+  border-radius: 12px;
+  background: var(--pf-surface);
+  color: var(--pf-ink);
+  text-align: left;
+  overflow: hidden;
+  cursor: pointer;
+  z-index: 1;
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  &__sub {
+    font-size: 12px;
+    color: var(--pf-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  &.done {
+    background: var(--pf-bg);
+    border-color: var(--pf-line);
+    color: var(--pf-muted);
+  }
+  &.dim {
+    opacity: 0.5;
+    text-decoration: line-through;
+  }
+  &.warn {
+    border-left: 3px solid var(--pf-warn);
+  }
+}
+
+// Agenda
+.agenda-day {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  &.is-today .pf-eyebrow {
+    color: var(--pf-ink);
+  }
+}
+.agenda-list {
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--pf-surface);
+}
+.agenda-item {
+  --background: var(--pf-surface);
+  --padding-start: 14px;
+  --inner-padding-end: 14px;
+  --min-height: 64px;
+  font-size: 15px;
+  &.dim {
+    opacity: 0.6;
+  }
+}
+.agenda-time {
+  width: 86px;
+  flex: none;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.agenda-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 8px 10px 0;
+}
+
+ion-fab-button {
+  --background: var(--pf-inv);
+  --color: var(--pf-on-inv);
+  --box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+// Mesec
+.sheet {
+  padding-top: 24px;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  min-height: 0;
+  gap: 12px;
+}
+.month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px 2px;
+  &__dow {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--pf-muted);
+  }
+  &__day {
+    height: 48px;
+    border: 1.5px solid transparent;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--pf-ink);
+    font: 500 15px var(--pf-font);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    &.other {
+      color: var(--pf-line);
+    }
+    &.today {
+      border-color: var(--pf-ink);
+      font-weight: 700;
+    }
+    &.on {
+      background: var(--pf-inv);
+      color: var(--pf-on-inv);
+      font-weight: 700;
+      .month__dots span:not(.warn) {
+        background: var(--pf-on-inv);
+      }
+    }
+  }
+  &__dots {
+    display: flex;
+    gap: 2px;
+    height: 4px;
+    span {
+      width: 4px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--pf-ink);
+    }
+    .warn {
+      background: var(--pf-warn);
+    }
+  }
+}
+.month-actions {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 8px;
+}

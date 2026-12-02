@@ -1,0 +1,347 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start"
+      ><ion-back-button [defaultHref]="editable() ? '/t/clients' : '/c/nutrition'" text=""
+    /></ion-buttons>
+    <ion-title>{{ (id() ? 'plans.one' : 'plans.new') | transloco }}</ion-title>
+    @if (editable()) {
+      <ion-buttons slot="end">
+        <button
+          type="button"
+          class="pf-btn pf-btn--ghost pf-btn--sm"
+          style="font-weight: 700"
+          (click)="save()"
+          [disabled]="saving() || loading()"
+        >
+          @if (saving()) {
+            <ion-spinner name="crescent" />
+          } @else {
+            {{ 'common.save' | transloco }}
+          }
+        </button>
+      </ion-buttons>
+    }
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <div class="pf-page">
+    @if (loading()) {
+      <div class="pf-skeleton" style="height: 60px"></div>
+      <div class="pf-skeleton" style="height: 300px"></div>
+    } @else {
+      @if (plan(); as p) {
+        <div class="pf-between status-row">
+          <span class="pf-pill" [class.pf-pill--ok]="p.status === 'ACTIVE'">{{
+            'plans.status.' + p.status | transloco
+          }}</span>
+          <span class="pf-small pf-muted" style="flex: 1">{{
+            editable() ? p.client.name : p.coach.name
+          }}</span>
+          @if (editable()) {
+            <button
+              type="button"
+              class="pf-icon-btn"
+              [attr.aria-label]="'plans.actions' | transloco"
+              (click)="planActions()"
+            >
+              <pf-icon name="more" />
+            </button>
+          }
+        </div>
+      }
+      @if (editable()) {
+        <div class="pf-field">
+          <label for="pname">{{ 'plans.name' | transloco }}</label>
+          <input
+            id="pname"
+            class="pf-input"
+            maxlength="80"
+            [value]="name()"
+            (input)="edit(() => name.set($any($event.target).value)); nameError.set(false)"
+            [placeholder]="'plans.namePlaceholder' | transloco"
+          />
+          @if (nameError()) {
+            <span class="pf-field__error" role="alert">{{ 'plans.nameRequired' | transloco }}</span>
+          }
+        </div>
+        <div class="pf-field">
+          <label for="pnotes">{{ 'plans.notes' | transloco }}</label>
+          <textarea
+            id="pnotes"
+            class="pf-input"
+            rows="2"
+            maxlength="2000"
+            [value]="notes()"
+            (input)="edit(() => notes.set($any($event.target).value))"
+          ></textarea>
+        </div>
+      } @else {
+        <h1 class="pf-h1">{{ name() }}</h1>
+        @if (notes()) {
+          <p class="pf-text" style="white-space: pre-line; margin: 0">{{ notes() }}</p>
+        }
+      }
+
+      <!-- Varijante dana -->
+      <div class="pf-between variants">
+        <pf-chip-select
+          style="flex: 1; min-width: 0"
+          [options]="variantChips()"
+          [multiple]="false"
+          [scroll]="true"
+          [value]="current() ? [current()!.uid] : []"
+          (valueChange)="active.set(variants().findIndex((v) => v.uid === $event[0]))"
+        />
+        @if (editable()) {
+          <button
+            type="button"
+            class="pf-icon-btn pf-icon-btn--filled"
+            (click)="addVariant()"
+            [attr.aria-label]="'plans.addVariant' | transloco"
+          >
+            <pf-icon name="plus" />
+          </button>
+          <button
+            type="button"
+            class="pf-icon-btn"
+            (click)="variantActions()"
+            [attr.aria-label]="'common.more' | transloco"
+          >
+            <pf-icon name="more" />
+          </button>
+        }
+      </div>
+
+      @if (current(); as v) {
+        @if (editable()) {
+          <pf-chip-select
+            [options]="kinds()"
+            [multiple]="false"
+            [scroll]="true"
+            [value]="[v.kind]"
+            (valueChange)="setKind($event[0])"
+          />
+          <section class="pf-card targets">
+            <span class="pf-h3">{{ 'plans.targets' | transloco }}</span>
+            <div class="grid">
+              @for (f of targetFields; track f) {
+                <label class="pf-field">
+                  <span class="pf-small pf-muted">{{
+                    (f === 'kcal' ? 'nutrition.kcal' : 'nutrition.' + f) | transloco
+                  }}</span>
+                  <input
+                    class="pf-input"
+                    type="number"
+                    inputmode="numeric"
+                    min="0"
+                    [value]="v.targets ? v.targets[f] : ''"
+                    (change)="setTarget(f, $any($event.target).value)"
+                  />
+                </label>
+              }
+            </div>
+            <span class="pf-small pf-muted"
+              >{{ 'plans.totals' | transloco }}: <strong>{{ round(totals(v).kcal) }} kcal</strong> ·
+              {{ line(totals(v)) }}</span
+            >
+          </section>
+        } @else {
+          <div class="pf-card targets">
+            <span class="pf-small pf-muted">{{ 'plans.kind.' + v.kind | transloco }}</span>
+            <span class="pf-h3">{{ round(totals(v).kcal) }} kcal · {{ line(totals(v)) }}</span>
+          </div>
+        }
+
+        @for (m of v.meals; track m.uid) {
+          @let o = m.options[m.sel];
+          <article class="pf-card meal">
+            <div class="pf-between">
+              <span class="pf-h3"
+                >{{ m.name }}
+                @if (m.time) {
+                  <span class="pf-small pf-muted"> · {{ m.time }}</span>
+                }
+              </span>
+              <span class="pf-between" style="gap: 4px">
+                @if (o) {
+                  <span class="pf-small"
+                    ><strong>{{ round(optionMacros(o).kcal) }}</strong> kcal</span
+                  >
+                }
+                @if (editable()) {
+                  <button
+                    type="button"
+                    class="pf-icon-btn"
+                    (click)="mealActions(m)"
+                    [attr.aria-label]="'common.more' | transloco"
+                  >
+                    <pf-icon name="more" />
+                  </button>
+                }
+              </span>
+            </div>
+            @if (m.options.length > 1 || editable()) {
+              <div class="options">
+                @if (m.options.length > 1) {
+                  <pf-chip-select
+                    [options]="optionChips(m)"
+                    [multiple]="false"
+                    [value]="['' + m.sel]"
+                    (valueChange)="selectOption(m, $event[0])"
+                  />
+                }
+                @if (editable()) {
+                  <button type="button" class="pf-btn pf-btn--ghost pf-btn--sm" (click)="addOption(m)">
+                    <pf-icon name="plus" [size]="14" /> {{ 'plans.addOption' | transloco }}
+                  </button>
+                }
+              </div>
+            }
+            @if (o) {
+              @if (!o.items.length) {
+                <p class="pf-small pf-muted" style="margin: 0">{{ 'plans.emptyOption' | transloco }}</p>
+              }
+              <ul class="items">
+                @for (i of o.items; track $index; let ii = $index) {
+                  <li>
+                    <button type="button" (click)="editable() && itemActions(m, ii)" [disabled]="!editable()">
+                      <span>{{ foodLabel(i.food) }}</span>
+                      <span class="pf-muted">{{ amountLabel(i) }}</span>
+                    </button>
+                  </li>
+                }
+              </ul>
+              @if (o.items.length) {
+                <span class="pf-small pf-muted">{{ line(optionMacros(o)) }}</span>
+              }
+            }
+            @if (editable()) {
+              <button
+                type="button"
+                class="pf-btn pf-btn--secondary pf-btn--sm"
+                style="align-self: flex-start"
+                (click)="openFoodPicker(m)"
+              >
+                <pf-icon name="plus" [size]="16" /> {{ 'plans.addItem' | transloco }}
+              </button>
+            }
+          </article>
+        } @empty {
+          <p class="pf-small pf-muted">{{ 'plans.emptyVariant' | transloco }}</p>
+        }
+        @if (editable()) {
+          <button type="button" class="add-meal" (click)="addMeal()">
+            + {{ 'plans.addMeal' | transloco }}
+          </button>
+        }
+      }
+
+      @if (plan(); as p) {
+        <section class="pf-stack">
+          <h2 class="pf-eyebrow">{{ 'sessions.comments' | transloco }}</h2>
+          @for (c of p.comments; track c.id) {
+            <div class="comment">
+              <pf-avatar [name]="c.author.name" [size]="32" />
+              <span class="comment__body">
+                <span class="pf-small"
+                  ><strong>{{ c.mine ? ('sessions.you' | transloco) : c.author.name }}</strong
+                  ><span class="pf-muted"> · {{ ago(c.createdAt) }}</span></span
+                >
+                <span class="pf-text" style="white-space: pre-line">{{ c.body }}</span>
+              </span>
+            </div>
+          } @empty {
+            <p class="pf-small pf-muted">{{ 'sessions.noComments' | transloco }}</p>
+          }
+          <div class="composer">
+            <textarea
+              class="pf-input"
+              rows="1"
+              maxlength="2000"
+              [placeholder]="'sessions.commentPlaceholder' | transloco"
+              [attr.aria-label]="'sessions.commentPlaceholder' | transloco"
+              [value]="commentText()"
+              (input)="commentText.set($any($event.target).value)"
+            ></textarea>
+            <button
+              type="button"
+              class="pf-btn pf-btn--sm"
+              (click)="sendComment()"
+              [disabled]="!commentText().trim()"
+            >
+              {{ 'sessions.send' | transloco }}
+            </button>
+          </div>
+        </section>
+      }
+    }
+  </div>
+
+  <ion-modal
+    [isOpen]="target() !== null"
+    [initialBreakpoint]="0.92"
+    [breakpoints]="[0, 0.92]"
+    (didDismiss)="target.set(null)"
+  >
+    <ng-template>
+      <div class="pf-page sheet">
+        @if (pickedFood(); as f) {
+          <button
+            type="button"
+            class="pf-link pf-small"
+            style="align-self: flex-start"
+            (click)="pickedFood.set(null)"
+          >
+            ← {{ 'nutrition.pickFood' | transloco }}
+          </button>
+          <pf-amount-form
+            [food]="f"
+            [initial]="f.servingSize ?? 100"
+            submitLabel="nutrition.add"
+            (confirm)="confirmFood($event)"
+          />
+        } @else {
+          <h2 class="pf-h2">{{ 'nutrition.pickFood' | transloco }}</h2>
+          <pf-food-picker
+            [clientId]="ownerClientId()"
+            [allowCreate]="false"
+            (picked)="pickedFood.set($event)"
+          />
+        }
+      </div>
+    </ng-template>
+  </ion-modal>
+
+  <ion-modal
+    class="pf-sheet"
+    [isOpen]="templatesOpen() !== null"
+    [initialBreakpoint]="1"
+    [breakpoints]="[0, 1]"
+    (didDismiss)="templatesOpen.set(null)"
+  >
+    <ng-template>
+      <div class="pf-page sheet-auto">
+        <h2 class="pf-h2">{{ 'plans.insertTemplate' | transloco }}</h2>
+        @if (templates.isLoading()) {
+          <div class="pf-skeleton" style="height: 120px"></div>
+        } @else if (!valueOf(templates)?.items?.length) {
+          <p class="pf-text pf-muted">{{ 'plans.noTemplates' | transloco }}</p>
+        } @else {
+          <ul class="pf-list">
+            @for (t of valueOf(templates)!.items; track t.id) {
+              <li>
+                <button type="button" class="pf-row" (click)="insertTemplate(t)">
+                  <span class="pf-row__body">
+                    <span class="pf-row__title">{{ t.name }}</span>
+                    <span class="pf-row__sub">{{ round(t.macros.kcal) }} kcal · {{ line(t.macros) }}</span>
+                  </span>
+                  <span class="pf-row__end"><pf-icon name="plus" [size]="18" /></span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </ng-template>
+  </ion-modal>
+</ion-content>

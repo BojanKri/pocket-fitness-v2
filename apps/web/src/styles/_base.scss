@@ -1,0 +1,98 @@
+html,
+body {
+  font-family: var(--pf-font);
+  background: var(--pf-bg);
+  color: var(--pf-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'cv11', 'ss01';
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--pf-focus);
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+// Ionic – zaglavlje podstranica i tab bar u stilu dizajna.
+ion-toolbar {
+  --padding-start: 8px;
+  --padding-end: 8px;
+  --min-height: 52px;
+}
+
+ion-title {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+ion-back-button {
+  --color: var(--pf-ink);
+  --icon-font-size: 26px;
+}
+
+ion-tab-bar {
+  --border: 1px solid var(--pf-line);
+  height: 64px;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+ion-tab-button {
+  --padding-top: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0;
+
+  ion-label {
+    margin-top: 4px;
+  }
+
+  &.tab-selected ion-label {
+    font-weight: 600;
+  }
+}
+
+ion-content {
+  --background: var(--pf-bg);
+}
+
+ion-modal.pf-sheet {
+  --border-radius: 28px;
+  --background: var(--pf-bg);
+  --backdrop-opacity: 0.45;
+}
+
+ion-toast {
+  --border-radius: 14px;
+  --background: var(--pf-inv);
+  --color: var(--pf-on-inv);
+  font-weight: 500;
+}
+
+ion-alert {
+  --background: var(--pf-bg);
+}
+
+ion-action-sheet {
+  --background: var(--pf-bg);
+  --color: var(--pf-ink);
+}
+
+// Bottom sheet sa visinom po sadržaju.
+ion-modal.pf-sheet {
+  --height: auto;
+
+  .ion-page {
+    position: relative;
+    display: block;
+    contain: content;
+  }
+}

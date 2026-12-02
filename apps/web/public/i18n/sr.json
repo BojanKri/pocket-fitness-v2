@@ -1,0 +1,1160 @@
+{
+  "app": {
+    "offline": "Nema interneta"
+  },
+  "common": {
+    "home": "Na početnu",
+    "continue": "Dalje",
+    "back": "Nazad",
+    "save": "Sačuvaj",
+    "saved": "Sačuvano",
+    "cancel": "Otkaži",
+    "ok": "U redu",
+    "done": "Gotovo",
+    "retry": "Pokušaj ponovo",
+    "search": "Pretraži",
+    "edit": "Izmeni",
+    "delete": "Obriši",
+    "more": "Još opcija",
+    "close": "Zatvori"
+  },
+  "tabs": {
+    "today": "Danas",
+    "training": "Trening",
+    "nutrition": "Ishrana",
+    "checkin": "Check-in",
+    "profile": "Profil",
+    "calendar": "Kalendar",
+    "clients": "Klijenti",
+    "library": "Biblioteka"
+  },
+  "soon": {
+    "training": {
+      "title": "Treninzi stižu uskoro",
+      "text": "Ovde ćeš videti zakazane treninge, vežbe sa video snimcima i čekirati šta si uradio/la."
+    },
+    "nutrition": {
+      "title": "Ishrana stiže uskoro",
+      "text": "Plan ishrane od trenera, dnevnik hrane i napredak ka dnevnom cilju."
+    },
+    "checkin": {
+      "title": "Check-in stiže uskoro",
+      "text": "Kratki upitnici da trener prati kako se osećaš."
+    },
+    "calendar": {
+      "title": "Kalendar stiže uskoro",
+      "text": "Zakazivanje treninga za klijente – dan kao vremenska osa i agenda."
+    },
+    "library": {
+      "title": "Biblioteka stiže uskoro",
+      "text": "Vežbe, šabloni treninga, namirnice i check-in šabloni."
+    }
+  },
+  "welcome": {
+    "title": "Trener i klijent na istom mestu",
+    "text": "Treninzi, ishrana i check-in – sve što danas treba da uradiš, na jednom ekranu.",
+    "f1": {
+      "title": "Treninzi u kalendaru",
+      "text": "Trener zakazuje, ti vidiš šta i kada treniraš."
+    },
+    "f2": {
+      "title": "Plan ishrane i makroi",
+      "text": "Plan od trenera i dnevnik hrane jednim dodirom."
+    },
+    "f3": {
+      "title": "Check-in i napredak",
+      "text": "Kratki upitnici da trener prati kako napreduješ."
+    },
+    "createAccount": "Napravi nalog",
+    "login": "Prijavi se",
+    "haveCode": "Imam kod pozivnice"
+  },
+  "auth": {
+    "email": "Email",
+    "password": "Lozinka",
+    "loginTitle": "Dobro došao/la nazad",
+    "sessionExpired": "Sesija je istekla. Prijavi se ponovo.",
+    "login": "Prijavi se",
+    "forgot": "Zaboravljena lozinka?",
+    "noAccount": "Nemaš nalog?",
+    "register": "Napravi nalog",
+    "haveAccount": "Već imaš nalog?",
+    "showPassword": "Prikaži lozinku",
+    "hidePassword": "Sakrij lozinku"
+  },
+  "register": {
+    "whoTitle": "Ko si ti?",
+    "whoText": "Izaberi kako ćeš koristiti aplikaciju.",
+    "role": {
+      "CLIENT": {
+        "title": "Klijent",
+        "text": "Treniram sa trenerom i pratim plan"
+      },
+      "COACH": {
+        "title": "Trener",
+        "text": "Vodim klijente – treninge, ishranu i check-in"
+      }
+    },
+    "clientTitle": "Napravi nalog",
+    "coachTitle": "Nalog trenera",
+    "coachText": "Posle registracije nalog čeka odobrenje. Javićemo ti čim bude aktivan.",
+    "joiningCoach": "Povezuješ se sa trenerom: {{name}}",
+    "name": "Ime i prezime",
+    "passwordHint": "Najmanje 8 znakova.",
+    "headline": "Kratak opis (nije obavezno)",
+    "headlinePlaceholder": "npr. Personalni trener · Beograd",
+    "inviteCode": "Kod pozivnice",
+    "inviteHint": "Nije obavezno. Ako ga nemaš, trener te može pozvati i kasnije.",
+    "submit": "Napravi nalog",
+    "changeRole": "Promeni izbor"
+  },
+  "forgot": {
+    "title": "Nova lozinka",
+    "text": "Unesi email naloga i poslaćemo ti link za novu lozinku.",
+    "submit": "Pošalji link",
+    "sentTitle": "Proveri email",
+    "sentText": "Ako nalog postoji, poslali smo link za novu lozinku. Link važi 1 sat.",
+    "backToLogin": "Nazad na prijavu",
+    "devMailbox": "Otvori lokalni mailbox (razvoj)"
+  },
+  "reset": {
+    "title": "Postavi novu lozinku",
+    "newPassword": "Nova lozinka",
+    "confirm": "Ponovi lozinku",
+    "submit": "Sačuvaj lozinku",
+    "doneTitle": "Lozinka je promenjena",
+    "doneText": "Prijavi se novom lozinkom. Sve ostale sesije su odjavljene.",
+    "requestNew": "Zatraži novi link"
+  },
+  "invite": {
+    "title": "{{name}} te poziva da treniraš sa njim/njom",
+    "b1": {
+      "title": "Treninzi u kalendaru",
+      "text": "Vidiš šta i kada treniraš, sa video snimcima vežbi."
+    },
+    "b2": {
+      "title": "Plan ishrane i makroi",
+      "text": "Plan od trenera i dnevnik hrane jednim dodirom."
+    },
+    "b3": {
+      "title": "Check-in i napredak",
+      "text": "Kratki upitnici da trener prati kako se osećaš."
+    },
+    "createAccount": "Napravi nalog",
+    "haveAccount": "Već imam nalog — prijavi se",
+    "accept": "Prihvati poziv",
+    "accepted": "Povezan/a si sa trenerom {{name}}",
+    "validDays": "Lični poziv · važi još {{n}} d.",
+    "forClientsOnly": "Pozivnice su namenjene klijentima. Prijavljen/a si kao trener.",
+    "alreadyHasCoach": "Već treniraš sa trenerom {{name}}. Za promenu trenera prvo prekini saradnju u Profilu.",
+    "enterCode": "Unesi kod pozivnice",
+    "notFoundTitle": "Pozivnica ne postoji",
+    "notFoundText": "Proveri link ili kod, ili zatraži novu pozivnicu od trenera.",
+    "status": {
+      "ACCEPTED": {
+        "title": "Pozivnica je iskorišćena",
+        "text": "Ova pozivnica je već prihvaćena. Zatraži novu od trenera {{name}}."
+      },
+      "REVOKED": {
+        "title": "Pozivnica je poništena",
+        "text": "Trener {{name}} je poništio ovu pozivnicu."
+      },
+      "EXPIRED": {
+        "title": "Pozivnica je istekla",
+        "text": "Pozivnice važe 7 dana. Zatraži novu od trenera {{name}}."
+      }
+    }
+  },
+  "inviteCode": {
+    "title": "Kod pozivnice",
+    "text": "Unesi kod od 8 znakova koji ti je trener poslao."
+  },
+  "onboarding": {
+    "skip": "Preskoči",
+    "stepOf": "Korak {{n}} od {{total}}",
+    "finish": "Završi",
+    "about": {
+      "title": "Osnovno o tebi",
+      "text": "Treneru pomaže da prilagodi plan. Sve možeš promeniti kasnije."
+    },
+    "body": {
+      "title": "Visina i težina",
+      "text": "Početna težina je polazna tačka za praćenje napretka."
+    },
+    "goal": {
+      "title": "Šta ti je glavni cilj?",
+      "text": "Tvoj trener vidi odgovor i prilagođava plan. Možeš da promeniš kasnije."
+    },
+    "experience": {
+      "title": "Koliko dugo treniraš?",
+      "text": "Da trener zna odakle kreće."
+    },
+    "health": {
+      "title": "Zdravlje i ishrana",
+      "text": "Povrede, zdravstvene napomene i namirnice koje ne jedeš. Vidi ih samo tvoj trener."
+    }
+  },
+  "profileForm": {
+    "birthDate": "Datum rođenja",
+    "sex": "Pol",
+    "height": "Visina",
+    "weight": "Početna težina",
+    "goal": "Cilj",
+    "goalText": "Detalji cilja (nije obavezno)",
+    "goalTextPlaceholder": "npr. Želim da istrčim polumaraton do juna",
+    "experience": "Iskustvo",
+    "healthNotes": "Povrede i zdravstvene napomene",
+    "healthNotesPlaceholder": "npr. Operisano levo koleno 2023.",
+    "allergies": "Alergije i namirnice koje ne jedeš",
+    "allergiesPlaceholder": "npr. Kikiriki, laktoza"
+  },
+  "enum": {
+    "role": {
+      "COACH": "Trener",
+      "CLIENT": "Klijent"
+    },
+    "sex": {
+      "MALE": "Muški",
+      "FEMALE": "Ženski"
+    },
+    "goal": {
+      "LOSE_FAT": {
+        "title": "Mršavljenje",
+        "sub": "Manje masnog tkiva, bolja forma"
+      },
+      "BUILD_MUSCLE": {
+        "title": "Mišićna masa",
+        "sub": "Veći obim i snaga"
+      },
+      "RECOMPOSITION": {
+        "title": "Rekompozicija",
+        "sub": "Manje masti, više mišića"
+      },
+      "GET_STRONGER": {
+        "title": "Snaga",
+        "sub": "Veća težina na glavnim vežbama"
+      },
+      "IMPROVE_FITNESS": {
+        "title": "Kondicija",
+        "sub": "Izdržljivost i energija"
+      },
+      "HEALTH": {
+        "title": "Zdravlje i pokretljivost",
+        "sub": "Bez bolova, bolje držanje"
+      },
+      "OTHER": {
+        "title": "Nešto drugo",
+        "sub": "Opiši ispod"
+      }
+    },
+    "experience": {
+      "BEGINNER": {
+        "title": "Početnik",
+        "sub": "Manje od 6 meseci redovnog treninga"
+      },
+      "INTERMEDIATE": {
+        "title": "Srednji nivo",
+        "sub": "6 meseci do 2 godine"
+      },
+      "ADVANCED": {
+        "title": "Napredni",
+        "sub": "Više od 2 godine"
+      }
+    },
+    "muscle": {
+      "CHEST": "Grudi",
+      "BACK": "Leđa",
+      "LATS": "Latisimus",
+      "TRAPS": "Trapez",
+      "SHOULDERS": "Ramena",
+      "BICEPS": "Biceps",
+      "TRICEPS": "Triceps",
+      "FOREARMS": "Podlaktice",
+      "CORE": "Trup (core)",
+      "OBLIQUES": "Kosi trbušni",
+      "LOWER_BACK": "Donja leđa",
+      "GLUTES": "Gluteus",
+      "QUADS": "Kvadriceps",
+      "HAMSTRINGS": "Zadnja loža",
+      "CALVES": "Listovi",
+      "ADDUCTORS": "Aduktori",
+      "ABDUCTORS": "Abduktori",
+      "HIP_FLEXORS": "Pregibači kuka",
+      "FULL_BODY": "Celo telo"
+    },
+    "pattern": {
+      "PUSH": "Potisak",
+      "PULL": "Povlačenje",
+      "SQUAT": "Čučanj",
+      "HINGE": "Pregib u kuku",
+      "LUNGE": "Iskorak",
+      "CARRY": "Nošenje",
+      "ROTATION": "Rotacija",
+      "CORE": "Core",
+      "CARDIO": "Kardio",
+      "MOBILITY": "Mobilnost",
+      "ISOLATION": "Izolacija"
+    },
+    "equipment": {
+      "BODYWEIGHT": "Sopstvena težina",
+      "BARBELL": "Šipka",
+      "DUMBBELL": "Bučice",
+      "KETTLEBELL": "Girja",
+      "CABLE": "Sajla",
+      "MACHINE": "Mašina",
+      "BAND": "Guma",
+      "SMITH": "Smit mašina",
+      "BENCH": "Klupa",
+      "BALL": "Lopta",
+      "OTHER": "Ostalo"
+    },
+    "focus": {
+      "PUSH": "Push",
+      "PULL": "Pull",
+      "LEGS": "Noge",
+      "UPPER": "Gornji deo",
+      "LOWER": "Donji deo",
+      "FULL_BODY": "Full body",
+      "CORE": "Core",
+      "CARDIO": "Kardio",
+      "MOBILITY": "Mobilnost"
+    }
+  },
+  "today": {
+    "hello": "Zdravo, {{name}}",
+    "yourCoach": "Tvoj trener",
+    "noSessionTitle": "Danas nema treninga",
+    "noSessionText": "Kad ti trener zakaže trening, videćeš ga ovde.",
+    "noCoachEyebrow": "Čeka se poziv trenera",
+    "noCoachTitle": "Poveži se sa trenerom",
+    "noCoachText": "Zatraži od trenera link ili kod pozivnice. Do tada možeš da popuniš svoj profil.",
+    "coachRequests": "Zahtevi trenera: {{n}}",
+    "coachRequestsText": "Čekaju tvoje odobrenje",
+    "clientsCount": "Aktivnih klijenata: {{n}}",
+    "inviteTitle": "Pozovi klijenta",
+    "inviteText": "Pošalji lični link ili kod. Klijent se registruje i odmah je povezan sa tobom.",
+    "noAgendaTitle": "Raspored stiže uskoro",
+    "noAgendaText": "Današnji termini i sve što traži pažnju biće ovde.",
+    "coachSessions": "Današnji termini",
+    "attention": "Traži pažnju",
+    "needsOutcome": "Označi ishod: {{name}}",
+    "request": "Zahtev za pomeranje: {{name}}",
+    "noSessionsToday": "Danas nema termina",
+    "clientNext": "Danas treniraš",
+    "allCalm": "Sve je pod kontrolom – ništa ne čeka na tebe.",
+    "now": "sada",
+    "next": "sledeće",
+    "allDay": "ceo dan",
+    "newCheckin": "{{name}} je poslao/la check-in",
+    "inactive": "{{name}} nije aktivan/na {{n}} dana",
+    "lastActive": "Poslednja aktivnost {{when}}",
+    "neverActive": "Još nije otvorio/la aplikaciju",
+    "seeCalendar": "Pogledaj raspored u kalendaru",
+    "checkinToday": "Rok je danas do 23:59",
+    "checkinLate": "Rok je prošao – još možeš da pošalješ",
+    "checkinMany": "Za popunjavanje: {{n}}",
+    "nutrition": "Ishrana danas",
+    "openNutrition": "Otvori",
+    "planVariant": "Plan za danas: {{name}}",
+    "logMeal": "Unesi obrok: {{name}}",
+    "unlogMeal": "Poništi unos: {{name}}",
+    "showMore": "Prikaži još {{n}}"
+  },
+  "pending": {
+    "PENDING": {
+      "title": "Nalog čeka odobrenje",
+      "text": "Hvala, {{name}}! Javićemo ti čim administrator odobri nalog trenera."
+    },
+    "REJECTED": {
+      "title": "Zahtev nije odobren",
+      "text": "Nalog trenera nije odobren. Za pitanja se javi administratoru."
+    },
+    "check": "Proveri ponovo",
+    "stillPending": "Nalog još čeka odobrenje"
+  },
+  "profile": {
+    "logout": "Odjavi se",
+    "myData": "Moji podaci",
+    "myDataSub": "Visina, cilj, zdravlje",
+    "myDataText": "Ove podatke vidi tvoj trener i koristi ih za plan.",
+    "coachSection": "Trener",
+    "endCoaching": "Prekini saradnju",
+    "endCoachingConfirmTitle": "Prekinuti saradnju?",
+    "endCoachingConfirmText": "Buduće sesije sa trenerom {{name}} biće otkazane. Istorija ostaje sačuvana.",
+    "endCoachingDone": "Saradnja je prekinuta"
+  },
+  "install": {
+    "title": "Instaliraj aplikaciju",
+    "sub": "Brže otvaranje i notifikacije",
+    "iosSteps": "U Safariju dodirni Podeli (kvadrat sa strelicom), pa „Dodaj na početni ekran”. Notifikacije na iPhone-u rade samo iz instalirane aplikacije."
+  },
+  "settings": {
+    "title": "Podešavanja",
+    "language": "Jezik",
+    "theme": "Izgled",
+    "themes": {
+      "SYSTEM": "Kao telefon",
+      "LIGHT": "Svetla",
+      "DARK": "Tamna"
+    },
+    "timezone": "Vremenska zona",
+    "timezoneText": "Podsetnici i rokovi (npr. check-in do 23:59) računaju se po ovoj zoni.",
+    "useDeviceTz": "Koristi zonu telefona ({{tz}})"
+  },
+  "password": {
+    "title": "Promena lozinke",
+    "text": "Posle promene, svi ostali uređaji biće odjavljeni.",
+    "current": "Trenutna lozinka",
+    "changed": "Lozinka je promenjena",
+    "wrongCurrent": "Trenutna lozinka nije tačna"
+  },
+  "notifications": {
+    "title": "Notifikacije",
+    "readAll": "Pročitaj sve",
+    "emptyTitle": "Nema notifikacija",
+    "emptyText": "Ovde stižu obaveštenja o pozivnicama, odobrenjima i, uskoro, treninzima.",
+    "unread": "Nepročitano",
+    "unreadCount": "Nepročitanih: {{n}}",
+    "types": {
+      "COACH_REQUEST": "{{coachName}} traži nalog trenera",
+      "COACH_APPROVED": "Tvoj nalog trenera je odobren",
+      "COACH_REJECTED": "Tvoj nalog trenera nije odobren",
+      "INVITE_ACCEPTED": "{{clientName}} je prihvatio/la tvoju pozivnicu",
+      "COACHING_ENDED_byCoach": "{{coachName}} je prekinuo/la saradnju",
+      "COACHING_ENDED_byClient": "{{clientName}} je prekinuo/la saradnju",
+      "SESSION_SCHEDULED": "{{coachName}} je zakazao/la trening: {{what}}, {{when}}",
+      "SESSION_CANCELLED_byCoach": "{{coachName}} je otkazao/la trening {{when}}",
+      "SESSION_CANCELLED_byClient": "{{clientName}} je otkazao/la trening {{when}}",
+      "SESSION_RESCHEDULED_byCoach": "{{coachName}} je pomerio/la trening na {{whenNew}}",
+      "SESSION_RESCHEDULED_byClient": "{{clientName}} je pomerio/la trening na {{whenNew}}",
+      "SESSION_COMPLETED": "{{clientName}} je završio/la trening: {{what}}",
+      "SESSION_MISSED_client": "Trening {{when}} je označen kao propušten",
+      "SESSION_MISSED_coach": "{{clientName}} je propustio/la samostalni trening {{when}}",
+      "SESSION_REMINDER": "Trening počinje za 30 min ({{time}}): {{what}}",
+      "SESSION_OUTCOME_REMINDER": "Označi ishod treninga: {{clientName}}, {{when}}",
+      "RESCHEDULE_REQUESTED": "{{clientName}} traži pomeranje treninga na {{whenNew}}",
+      "RESCHEDULE_ACCEPTED": "{{coachName}} je prihvatio/la pomeranje na {{whenNew}}",
+      "RESCHEDULE_REJECTED": "{{coachName}} nije prihvatio/la pomeranje treninga {{when}}",
+      "SESSION_COMMENT": "{{authorName}}: {{preview}}",
+      "MEAL_PLAN_ASSIGNED": "{{coachName}} ti je dodelio/la plan ishrane: {{planName}}",
+      "MEAL_PLAN_COMMENT": "{{authorName}}: {{preview}}",
+      "NUTRITION_REMINDER": "Dobro jutro! Pogledaj današnji plan ishrane.",
+      "CHECKIN_ASSIGNED": "{{coachName}} ti je dodelio/la check-in: {{name}}",
+      "CHECKIN_SUBMITTED": "{{clientName}} je poslao/la check-in: {{name}}",
+      "CHECKIN_SUBMITTED_late": "{{clientName}} je poslao/la check-in (zakasnelo): {{name}}",
+      "CHECKIN_REMINDER": "Check-in za popunjavanje: {{count}}",
+      "CHECKIN_COMMENT": "{{authorName}}: {{preview}}"
+    }
+  },
+  "clients": {
+    "invite": "Pozovi",
+    "active": "Aktivni",
+    "ended": "Bivši",
+    "emptyTitle": "Još nemaš klijente",
+    "emptyText": "Pošalji pozivnicu – klijent se registruje i odmah je povezan sa tobom.",
+    "emptyEndedTitle": "Nema bivših klijenata",
+    "emptyEndedText": "Klijenti sa kojima prekineš saradnju ostaju ovde, sa celom istorijom.",
+    "since": "Klijent od {{date}}",
+    "endedOn": "Saradnja završena {{date}}",
+    "endCoaching": "Prekini saradnju",
+    "endConfirmTitle": "Prekinuti saradnju sa: {{name}}?",
+    "endConfirmText": "Buduće sesije biće otkazane. Klijent i istorija ostaju u arhivi „Bivši”.",
+    "ended_toast": "Saradnja sa {{name}} je prekinuta",
+    "nutrition": "Ishrana (dnevnik)",
+    "plans": "Planovi ishrane",
+    "scheduleSession": "Zakaži trening",
+    "checkins": "Check-in"
+  },
+  "invites": {
+    "title": "Pozivnice",
+    "new": "Nova pozivnica",
+    "text": "Svaka pozivnica je lična: važi 7 dana i može se iskoristiti jednom.",
+    "emptyTitle": "Nema pozivnica",
+    "emptyText": "Napravi pozivnicu i pošalji je klijentu porukom.",
+    "untitled": "Pozivnica",
+    "status": {
+      "PENDING": "Čeka",
+      "ACCEPTED": "Prihvaćena",
+      "REVOKED": "Poništena",
+      "EXPIRED": "Istekla"
+    },
+    "createdTitle": "Pozivnica je spremna",
+    "createdText": "Pošalji link klijentu ili mu izdiktiraj kod.",
+    "share": "Podeli link",
+    "copy": "Kopiraj link",
+    "copied": "Link je kopiran",
+    "forName": "Za koga je? (nije obavezno)",
+    "forNamePlaceholder": "npr. Mina",
+    "forNameHint": "Vidiš samo ti, da znaš kome si poslao/la.",
+    "create": "Napravi pozivnicu",
+    "expires": "važi do {{date}}",
+    "acceptedOn": "Prihvaćena {{date}}",
+    "shareText": "Pozivam te u Pocket Fitness. Kod pozivnice: {{code}}",
+    "revoke": "Poništi pozivnicu",
+    "revoked": "Pozivnica je poništena"
+  },
+  "admin": {
+    "title": "Zahtevi trenera",
+    "status": {
+      "PENDING": "Na čekanju",
+      "APPROVED": "Odobreni",
+      "REJECTED": "Odbijeni"
+    },
+    "empty": {
+      "PENDING": "Nema novih zahteva",
+      "APPROVED": "Nema odobrenih trenera",
+      "REJECTED": "Nema odbijenih zahteva"
+    },
+    "requested": "Zahtev poslat {{when}}",
+    "approve": "Odobri",
+    "reject": "Odbij",
+    "rejectTitle": "Odbiti zahtev: {{name}}?",
+    "reasonPlaceholder": "Razlog (nije obavezno)",
+    "approved": "{{name}} je odobren/a",
+    "rejected": "Zahtev odbijen"
+  },
+  "validation": {
+    "required": "Obavezno polje",
+    "email": "Unesi ispravan email",
+    "minlength": "Najmanje {{n}} znakova",
+    "maxlength": "Najviše {{n}} znakova",
+    "min": "Najmanje {{n}}",
+    "max": "Najviše {{n}}",
+    "pattern": "Neispravan format",
+    "mismatch": "Lozinke se ne poklapaju",
+    "birthDate": "Neispravan datum"
+  },
+  "errors": {
+    "NETWORK": "Server nije dostupan. Proveri internet i pokušaj ponovo.",
+    "BAD_REQUEST": "Zahtev nije ispravan",
+    "VALIDATION": "Proveri unete podatke",
+    "UNAUTHORIZED": "Prijavi se ponovo",
+    "FORBIDDEN": "Nemaš pristup ovome",
+    "NOT_FOUND": "Nije pronađeno",
+    "CONFLICT": "Već postoji ili je već urađeno",
+    "RATE_LIMITED": "Previše pokušaja. Sačekaj malo pa pokušaj ponovo.",
+    "INTERNAL": "Nešto nije u redu. Pokušaj ponovo.",
+    "EMAIL_TAKEN": "Nalog sa ovim emailom već postoji",
+    "INVALID_CREDENTIALS": "Pogrešan email ili lozinka",
+    "TOKEN_INVALID": "Link nije ispravan ili je istekao",
+    "COACH_NOT_APPROVED": "Nalog trenera još nije odobren",
+    "INVITE_INVALID": "Pozivnica nije važeća",
+    "INVITE_EXPIRED": "Pozivnica je istekla",
+    "ALREADY_HAS_COACH": "Već imaš trenera",
+    "NOT_A_CLIENT": "Samo za klijente",
+    "EXERCISE_NOT_AVAILABLE": "Neka vežba više nije dostupna",
+    "SESSION_ACTION_NOT_ALLOWED": "Ova akcija trenutno nije dozvoljena",
+    "INVALID_TIME": "Izaberi termin u budućnosti (propušteni trening najranije za sutra)",
+    "FOOD_NOT_AVAILABLE": "Neka namirnica više nije dostupna",
+    "CHECKIN_CLOSED": "Rok za ovaj check-in je prošao."
+  },
+  "push": {
+    "title": "Obaveštenja na telefonu",
+    "promptText": "Uključi da ti obaveštenja stižu i kad je aplikacija zatvorena – nove pozivnice, odobrenja i, uskoro, treninzi.",
+    "enable": "Uključi obaveštenja",
+    "disable": "Isključi na ovom uređaju",
+    "notNow": "Ne sada",
+    "enabled": "Obaveštenja su uključena",
+    "failed": "Uključivanje nije uspelo. Pokušaj ponovo.",
+    "state": {
+      "on": "Uključeno na ovom uređaju.",
+      "off": "Isključeno. Uključi da ti obaveštenja stižu i kad je aplikacija zatvorena.",
+      "denied": "Obaveštenja su blokirana u podešavanjima browsera. Dozvoli ih za ovu stranicu pa pokušaj ponovo.",
+      "unsupported": "Ovaj browser (ili razvojni režim bez service worker-a) ne podržava obaveštenja.",
+      "needs-install": "Na iPhone-u obaveštenja rade samo iz instalirane aplikacije: Podeli → „Dodaj na početni ekran”."
+    }
+  },
+  "library": {
+    "title": "Biblioteka",
+    "workouts": "Treninzi",
+    "exercises": "Vežbe",
+    "newWorkout": "Novi šablon",
+    "newExercise": "Nova vežba",
+    "showArchived": "Arhiva",
+    "stats": "Blokovi: {{blocks}} · Vežbe: {{exercises}}",
+    "emptyWorkoutsTitle": "Još nemaš šablone",
+    "emptyWorkoutsText": "Šablon napraviš jednom, a zakazuješ ga klijentima koliko god puta treba.",
+    "emptyArchiveTitle": "Arhiva je prazna",
+    "duplicate": "Dupliraj",
+    "duplicateName": "Kopija – {{name}}",
+    "duplicated": "Napravljena je kopija",
+    "archive": "Arhiviraj",
+    "unarchive": "Vrati iz arhive",
+    "archivedToast": "Arhivirano",
+    "unarchivedToast": "Vraćeno iz arhive",
+    "deleteTitle": "Obrisati šablon?",
+    "deleteText": "Ovo se ne može vratiti. Već zakazani treninzi ostaju kakvi jesu.",
+    "deleted": "Šablon je obrisan",
+    "source": {
+      "ALL": "Sve",
+      "MINE": "Moje",
+      "SHARED": "Zajedničke",
+      "COACH": "Od trenera"
+    },
+    "badge": {
+      "SHARED": "Zajednička",
+      "MINE": "Moja",
+      "COACH": "Od trenera",
+      "ARCHIVED": "Arhivirana"
+    },
+    "allMuscles": "Svi mišići",
+    "foods": "Namirnice",
+    "newFood": "Nova namirnica",
+    "checkins": "Check-in"
+  },
+  "exercise": {
+    "noVideo": "Video nije dodat",
+    "addVideo": "Dodaj video",
+    "openVideo": "Otvori video",
+    "muscles": "Mišići",
+    "pattern": "Obrazac pokreta",
+    "equipment": "Oprema",
+    "description": "Opis",
+    "copy": "Kopiraj u moje vežbe",
+    "copied": "Kopija je u tvojim vežbama – sada je možeš menjati",
+    "openCopy": "Otvori moju kopiju",
+    "sharedHint": "Zajedničku vežbu održava admin. Kopiraj je da bi je prilagodio/la.",
+    "emptyTitle": "Nema vežbi",
+    "emptyText": "Probaj drugu pretragu ili filter.",
+    "recent": "Nedavno korišćene",
+    "all": "Sve vežbe",
+    "newTitle": "Nova vežba",
+    "editTitle": "Izmena vežbe",
+    "name": "Naziv",
+    "namePlaceholder": "npr. Bulgarian Split Squat",
+    "descriptionPlaceholder": "Tehnika, na šta da klijent pazi…",
+    "videoUrl": "Video link",
+    "videoHint": "YouTube, Vimeo, Loom ili Dailymotion link",
+    "searchYoutube": "Potraži na YouTube-u",
+    "shared": "Dodaj u zajedničku biblioteku (vide je svi treneri)",
+    "saved": "Vežba je sačuvana",
+    "invalidVideo": "Unesi link koji počinje sa http:// ili https://"
+  },
+  "builder": {
+    "newTitle": "Novi šablon",
+    "editTitle": "Šablon",
+    "name": "Naziv",
+    "namePlaceholder": "npr. Push A — snaga",
+    "description": "Napomena (nije obavezno)",
+    "focus": "Fokus",
+    "addBlock": "Dodaj blok",
+    "addExercise": "Vežba",
+    "quickBlocks": "Dodaj osnovne blokove",
+    "quickBlocksText": "Zagrevanje · Glavni deo · Završnica",
+    "blocks": {
+      "warmup": "Zagrevanje",
+      "main": "Glavni deo",
+      "finisher": "Završnica",
+      "n": "Blok {{n}}"
+    },
+    "superset": "Superset",
+    "rename": "Preimenuj",
+    "moveUp": "Pomeri gore",
+    "moveDown": "Pomeri dole",
+    "deleteBlock": "Obriši blok",
+    "blockTitle": "Naziv bloka",
+    "blockOptions": "Opcije bloka {{title}}",
+    "reorder": "Prevuci da promeniš redosled",
+    "emptyBlock": "Blok je prazan",
+    "itemTitle": "Vežba",
+    "supersetTitle": "Superset",
+    "prescription": "Serije × ponavljanja",
+    "prescriptionPlaceholder": "npr. 4 × 8 @ 60 kg · odmor 90 s",
+    "note": "Napomena za stavku",
+    "addToSuperset": "Dodaj u superset",
+    "remove": "Ukloni",
+    "deleteItem": "Obriši stavku",
+    "saved": "Šablon je sačuvan",
+    "unsavedTitle": "Izmene nisu sačuvane",
+    "unsavedText": "Ako izađeš, izmene se gube.",
+    "discard": "Odbaci izmene",
+    "keepEditing": "Nastavi",
+    "nameRequired": "Unesi naziv šablona",
+    "pickTitle": "Izaberi vežbu",
+    "archivedExercise": "arhivirana"
+  },
+  "clientTraining": {
+    "sessionsTitle": "Zakazani treninzi stižu uskoro",
+    "sessionsText": "Kad ti trener zakaže trening, ovde ćeš videti vežbe i čekirati šta si uradio/la.",
+    "libraryTitle": "Biblioteka vežbi",
+    "libraryText": "Vežbe tvog trenera i zajednička biblioteka, sa video snimcima."
+  },
+  "sessions": {
+    "untitled": "trening",
+    "title": "Trening",
+    "type": {
+      "IN_PERSON": "Uživo",
+      "ONLINE_LIVE": "Online uživo",
+      "SELF_GUIDED": "Samostalni"
+    },
+    "typeShort": {
+      "IN_PERSON": "uživo",
+      "ONLINE_LIVE": "online",
+      "SELF_GUIDED": "samostalni"
+    },
+    "status": {
+      "SCHEDULED": "Zakazano",
+      "COMPLETED": "Završeno",
+      "CANCELLED": "Otkazano",
+      "MISSED": "Propušteno"
+    },
+    "allDay": "ceo dan",
+    "progress": "{{done}}/{{total}} urađeno",
+    "join": "Pridruži se",
+    "with": "sa: {{name}}",
+    "actions": {
+      "complete": "Završi trening",
+      "cancel": "Otkaži",
+      "reschedule": "Pomeri",
+      "requestReschedule": "Zatraži pomeranje",
+      "markMissed": "Označi kao propušteno",
+      "edit": "Izmeni",
+      "saveAsTemplate": "Sačuvaj kao šablon"
+    },
+    "cancelTitle": "Otkazati trening?",
+    "cancelReason": "Razlog (nije obavezno)",
+    "keep": "Ne",
+    "done": {
+      "cancelled": "Trening je otkazan",
+      "completed": "Trening je završen",
+      "missed": "Označeno kao propušteno",
+      "rescheduled": "Trening je pomeren",
+      "requestSent": "Zahtev je poslat treneru",
+      "accepted": "Pomeranje je prihvaćeno",
+      "rejected": "Zahtev je odbijen",
+      "withdrawn": "Zahtev je povučen",
+      "saved": "Sačuvano",
+      "templateSaved": "Šablon je sačuvan u biblioteci"
+    },
+    "pending": {
+      "title": "Zahtev za pomeranje",
+      "coach": "{{name}} traži novi termin: {{when}}",
+      "client": "Čeka se odgovor trenera za novi termin: {{when}}",
+      "accept": "Prihvati",
+      "reject": "Odbij",
+      "withdraw": "Povuci zahtev"
+    },
+    "workout": "Trening",
+    "noWorkout": "Trener još nije dodao vežbe za ovaj trening.",
+    "notes": "Napomena trenera",
+    "comments": "Komentari",
+    "noComments": "Još nema komentara.",
+    "commentPlaceholder": "Napiši komentar…",
+    "send": "Pošalji",
+    "edited": "izmenjeno",
+    "you": "Ti",
+    "missedAuto": "Automatski označeno – trening nije završen do kraja dana.",
+    "reasonCOACHING_ENDED": "Saradnja je prekinuta.",
+    "templateName": "Naziv šablona",
+    "playVideo": "Pusti video: {{name}}",
+    "checkExercise": "Urađeno: {{name}}",
+    "when": {
+      "rescheduleTitle": "Novi termin",
+      "requestTitle": "Zatraži novi termin",
+      "date": "Datum",
+      "time": "Vreme",
+      "duration": "Trajanje",
+      "allDay": "Bez tačnog vremena (ceo dan)",
+      "message": "Poruka treneru (nije obavezno)",
+      "submit": "Sačuvaj termin",
+      "submitRequest": "Pošalji zahtev"
+    },
+    "editTitle": "Izmena sesije",
+    "titleLabel": "Naslov (nije obavezno)",
+    "meetingUrl": "Link za video poziv (nije obavezno)",
+    "changeWorkout": "Trening",
+    "keepWorkout": "Zadrži trenutni",
+    "noWorkoutOption": "Bez treninga"
+  },
+  "calendar": {
+    "day": "Dan",
+    "agenda": "Agenda",
+    "filterAll": "Svi",
+    "today": "Danas",
+    "show": "Prikaži {{date}}",
+    "noTimeRow": "Bez termina",
+    "schedule": "Zakaži",
+    "empty": "Nema treninga",
+    "emptyWeek": "Nema treninga ove nedelje",
+    "doneCount": "Završeno: {{n}}",
+    "prevWeek": "Prethodna nedelja",
+    "nextWeek": "Sledeća nedelja",
+    "prevMonth": "Prethodni mesec",
+    "nextMonth": "Sledeći mesec",
+    "pickDate": "Izaberi datum",
+    "newSession": "Nova sesija",
+    "load": "zauzetost {{n}}%",
+    "legendSessions": "treninzi",
+    "legendWarn": "propušteno / traži pomeranje"
+  },
+  "newSession": {
+    "title": "Nova sesija",
+    "steps": {
+      "1": "Klijent i termin",
+      "2": "Trening",
+      "3": "Pregled"
+    },
+    "clients": "Klijenti",
+    "clientsHint": "Više klijenata = posebna sesija za svakog, sa istim treningom.",
+    "noClients": "Još nemaš aktivne klijente – prvo pošalji pozivnicu.",
+    "type": "Tip treninga",
+    "date": "Datum",
+    "otherDate": "Drugi datum",
+    "allDay": "Bez tačnog vremena (ceo dan)",
+    "time": "Početak",
+    "duration": "Trajanje",
+    "busy": "Zauzeto u to vreme",
+    "meetingUrl": "Link za video poziv (nije obavezno)",
+    "workout": "Šablon treninga",
+    "noWorkout": "Bez treninga – dodaću kasnije",
+    "sessionTitle": "Naslov (nije obavezno)",
+    "notes": "Napomena za klijenta (nije obavezno)",
+    "next": "Dalje",
+    "back": "Nazad",
+    "submit": "Zakaži",
+    "submitN": "Zakaži ({{n}})",
+    "scheduled": "Zakazano sesija: {{n}}",
+    "pickClient": "Izaberi bar jednog klijenta",
+    "pickTime": "Izaberi vreme ili \"Bez tačnog vremena\"",
+    "review": {
+      "clients": "Klijenti",
+      "when": "Termin",
+      "type": "Tip",
+      "workout": "Trening"
+    }
+  },
+  "nutrition": {
+    "remaining": "Preostalo {{n}} kcal",
+    "over": "Preko cilja {{n}} kcal",
+    "kcal": "kcal",
+    "protein": "Proteini",
+    "carbs": "UH",
+    "fat": "Masti",
+    "short": {
+      "protein": "P",
+      "carbs": "UH",
+      "fat": "M"
+    },
+    "goalSource": {
+      "COACH": "Cilj trenera",
+      "PLAN": "Cilj iz plana",
+      "SELF": "Moj cilj"
+    },
+    "noGoal": "Nema postavljenog cilja",
+    "setGoal": "Postavi cilj",
+    "setCoachGoal": "Postavi cilj klijentu",
+    "goalSaved": "Cilj je sačuvan",
+    "water": "Voda",
+    "planToday": "Plan za danas",
+    "fullPlan": "Ceo plan",
+    "option": "Opcija {{n}}",
+    "logMeal": "Dodaj u dnevnik",
+    "logged": "Uneto",
+    "diary": "Dnevnik",
+    "empty": "Još ništa nije uneto za ovaj dan.",
+    "addFood": "Dodaj namirnicu",
+    "copyYesterday": "Kopiraj juče",
+    "copied": "Prepisano iz juče",
+    "amount": "Količina",
+    "portion": "Porcija",
+    "add": "Dodaj",
+    "added": "Dodato u dnevnik",
+    "editAmount": "Izmeni količinu",
+    "meals": {
+      "breakfast": "Doručak",
+      "snack": "Užina",
+      "lunch": "Ručak",
+      "dinner": "Večera"
+    },
+    "meal": "Obrok",
+    "reminder": "Jutarnji podsetnik",
+    "reminderOff": "isključen",
+    "reminderSaved": "Podsetnik je sačuvan",
+    "reminderHint": "Vreme podsetnika (prazno = isključen)",
+    "noPlanTitle": "Još nemaš plan ishrane",
+    "noPlanText": "Vodi dnevnik i bez plana – trener vidi šta uneseš.",
+    "newFood": "Nova namirnica",
+    "pickFood": "Izaberi namirnicu",
+    "readOnly": "Pregled dnevnika klijenta",
+    "previous": "Prethodni dan",
+    "next": "Sledeći dan"
+  },
+  "foods": {
+    "newTitle": "Nova namirnica",
+    "editTitle": "Izmena namirnice",
+    "nameEn": "Naziv",
+    "nameSr": "Naziv na srpskom (ako se razlikuje)",
+    "brand": "Brend (nije obavezno)",
+    "per100": "Vrednosti na 100",
+    "units": {
+      "G": "g",
+      "ML": "ml"
+    },
+    "kcal": "Kalorije (kcal)",
+    "protein": "Proteini (g)",
+    "carbs": "Ugljeni hidrati (g)",
+    "fat": "Masti (g)",
+    "fiber": "Vlakna (g, nije obavezno)",
+    "servingName": "Porcija – naziv",
+    "servingNamePlaceholder": "npr. 1 jaje",
+    "servingSize": "Porcija – količina",
+    "shared": "Dodaj u zajedničku bazu (vide je svi)",
+    "saved": "Namirnica je sačuvana",
+    "source": {
+      "SHARED": "Zajednička",
+      "COACH": "Od trenera",
+      "MINE": "Moja"
+    },
+    "adopt": "Usvoji u moje namirnice",
+    "adopted": "Namirnica je u tvojoj bazi",
+    "emptyTitle": "Nema namirnica",
+    "more": "Prikaži još ({{n}})",
+    "readOnly": "Ovu namirnicu ne možeš da menjaš",
+    "archive": "Arhiviraj",
+    "archiveTitle": "Arhivirati namirnicu?",
+    "archiveText": "Neće se više nuditi pri unosu. Postojeći unosi i planovi ostaju isti.",
+    "archived": "Namirnica je arhivirana",
+    "manageHint": "Pregled i tvoje lične namirnice"
+  },
+  "plans": {
+    "title": "Planovi ishrane",
+    "new": "Novi plan",
+    "emptyTitle": "Klijent još nema plan ishrane",
+    "status": {
+      "ACTIVE": "Aktivan",
+      "ARCHIVED": "Arhiviran"
+    },
+    "activate": "Aktiviraj",
+    "archive": "Arhiviraj",
+    "activated": "Plan je aktivan",
+    "archived": "Plan je arhiviran",
+    "deleteTitle": "Obrisati plan?",
+    "deleted": "Plan je obrisan",
+    "name": "Naziv plana",
+    "namePlaceholder": "npr. Plan – mišićna masa",
+    "notes": "Napomena za klijenta",
+    "addVariant": "Varijanta",
+    "variantName": "Naziv varijante",
+    "variantDefault": "Varijanta {{n}}",
+    "kind": {
+      "ANY": "Svaki dan",
+      "TRAINING": "Dan sa treningom",
+      "REST": "Dan odmora"
+    },
+    "targets": "Ciljevi ove varijante",
+    "totals": "Zbir plana (prve opcije)",
+    "addMeal": "Dodaj obrok",
+    "mealName": "Naziv obroka",
+    "time": "Vreme",
+    "addOption": "Opcija",
+    "addItem": "Namirnica",
+    "insertTemplate": "Ubaci šablon obroka",
+    "saveAsTemplate": "Sačuvaj kao šablon obroka",
+    "templateName": "Naziv šablona",
+    "templateSaved": "Šablon obroka je sačuvan",
+    "rename": "Preimenuj",
+    "duplicateVariant": "Dupliraj varijantu",
+    "deleteVariant": "Obriši varijantu",
+    "deleteMeal": "Obriši obrok",
+    "deleteOption": "Obriši opciju",
+    "editMeal": "Izmeni obrok",
+    "saved": "Plan je sačuvan",
+    "created": "Plan je dodeljen klijentu",
+    "emptyOption": "Dodaj namirnice u ovu opciju.",
+    "emptyVariant": "Dodaj prvi obrok.",
+    "nameRequired": "Unesi naziv plana",
+    "noTemplates": "Još nemaš šablone obroka – sačuvaj opciju iz plana kao šablon.",
+    "copy": "kopija",
+    "emptyText": "Napravi plan sa varijantama dana (trening / odmor) i opcijama obroka.",
+    "variants": "Varijanti: {{n}}",
+    "updated": "izmenjen {{date}}",
+    "one": "Plan ishrane",
+    "actions": "Radnje sa planom"
+  },
+  "checkins": {
+    "title": "Check-in",
+    "assign": "Dodeli",
+    "assignTitle": "Novi check-in",
+    "editTitle": "Izmena check-in-a",
+    "forClient": "Za: {{name}}",
+    "fromTemplate": "Iz šablona",
+    "name": "Naziv",
+    "namePlaceholder": "npr. Dnevni check-in",
+    "nameRequired": "Unesi naziv",
+    "questions": "Pitanja",
+    "questionsFutureOnly": "Izmena pitanja važi za check-in-e koji još nisu poslati. Poslati odgovori čuvaju svoja pitanja.",
+    "scheduleTitle": "Raspored",
+    "intervalDays": "Na koliko dana (2–30)",
+    "weekdays": "Dani u nedelji",
+    "weekdaysRequired": "Izaberi bar jedan dan",
+    "startDate": "Početak",
+    "endDate": "Kraj (nije obavezno)",
+    "rulesHint": "Rok je do 23:59 tog dana. Naredna 2 dana može da se pošalje sa oznakom „zakasnelo“, posle toga je propušteno.",
+    "saveAsTemplate": "Sačuvaj i kao šablon",
+    "saved": "Check-in je sačuvan",
+    "assigned": "Check-in je dodeljen klijentu",
+    "actions": "Radnje sa check-in-om",
+    "since": "od {{date}}",
+    "until": "do {{date}}",
+    "next": "sledeći {{date}}",
+    "stats": {
+      "submitted": "poslato",
+      "late": "zakasnelo",
+      "missed": "propušteno",
+      "open": "otvoreno"
+    },
+    "statsLine": "Poslato {{submitted}} · propušteno {{missed}} · otvoreno {{open}}",
+    "noInstances": "Još nema rokova",
+    "answersTab": "Odgovori",
+    "trendTab": "Trend",
+    "edit": "Izmeni pitanja i raspored",
+    "pause": "Pauziraj",
+    "resume": "Nastavi",
+    "end": "Završi",
+    "endTitle": "Završiti check-in?",
+    "endText": "Klijent više neće dobijati nove rokove. Poslati odgovori ostaju.",
+    "done": {
+      "pause": "Check-in je pauziran",
+      "resume": "Check-in je nastavljen – rokovi kreću od danas",
+      "end": "Check-in je završen"
+    },
+    "assignmentStatus": {
+      "ACTIVE": "Aktivan",
+      "PAUSED": "Pauziran",
+      "ENDED": "Završen"
+    },
+    "status": {
+      "PENDING": "Danas",
+      "LATE": "Kasni",
+      "SUBMITTED": "Poslato",
+      "SUBMITTED_LATE": "Poslato (zakasnelo)",
+      "MISSED": "Propušteno"
+    },
+    "recurrence": {
+      "DAILY": "Svaki dan",
+      "EVERY_N_DAYS": "Na N dana",
+      "WEEKDAYS": "Dani"
+    },
+    "schedule": {
+      "daily": "Svaki dan",
+      "everyN": "Na {{n}} dana"
+    },
+    "type": {
+      "TEXT": "Tekst",
+      "SINGLE": "Jedan izbor",
+      "MULTI": "Više izbora",
+      "SCALE": "Skala 1–10",
+      "NUMBER": "Broj"
+    },
+    "stepOf": "Pitanje {{n}} od {{total}}",
+    "optional": "nije obavezno",
+    "scaleLow": "1 – loše",
+    "scaleHigh": "10 – odlično",
+    "textPlaceholder": "Napiši odgovor…",
+    "multiHint": "Možeš da izabereš više odgovora.",
+    "review": "Pregled pre slanja",
+    "back": "Nazad",
+    "skip": "Preskoči",
+    "next_": "Dalje",
+    "submit": "Pošalji",
+    "saveAnswers": "Sačuvaj izmene",
+    "sent": "Check-in je poslat treneru",
+    "updated": "Odgovori su izmenjeni",
+    "response": "Check-in",
+    "allAnswers": "Svi odgovori",
+    "editAnswers": "Izmeni odgovore (do {{date}})",
+    "fill": "Popuni",
+    "pendingHint": "Rok je danas do 23:59.",
+    "lateHint": "Rok je prošao, ali možeš da pošalješ do {{date}} (zakasnelo).",
+    "missedHint": "Rok je prošao – check-in je propušten.",
+    "waitingHint": "Klijent još nije poslao odgovore.",
+    "coachEmptyTitle": "Klijent nema check-in",
+    "coachEmptyText": "Dodeli upitnik sa rasporedom – svaki dan, na N dana ili određenim danima.",
+    "toFill": "Za popunjavanje",
+    "allDone": "Sve je popunjeno",
+    "noneTitle": "Nemaš check-in",
+    "noneText": "Kad ti trener dodeli upitnik, pojaviće se ovde.",
+    "history": "Istorija",
+    "mine": "Moji check-in-ovi",
+    "reminder": "Jutarnji podsetnik za check-in",
+    "dueToday": "Rok: danas do 23:59",
+    "dueWas": "Rok je bio {{date}} – još možeš da pošalješ",
+    "editor": {
+      "add": "Dodaj pitanje",
+      "up": "Pomeri gore",
+      "down": "Pomeri dole",
+      "remove": "Ukloni pitanje",
+      "label": "Pitanje {{n}}",
+      "labelPlaceholder": "Tekst pitanja",
+      "option": "Opcija {{n}}",
+      "addOption": "Opcija",
+      "removeOption": "Ukloni opciju",
+      "unit": "Jedinica (npr. kg)",
+      "scaleHint": "Klijent bira ocenu od 1 do 10.",
+      "required": "Obavezno",
+      "noQuestions": "Dodaj bar jedno pitanje",
+      "emptyLabel": "Pitanje {{n}} nema tekst",
+      "fewOptions": "Pitanje {{n}} treba bar 2 opcije"
+    },
+    "trend": {
+      "notEnough": "Trend se vidi posle bar dva odgovora.",
+      "showTable": "Prikaži kao tabelu",
+      "hideTable": "Sakrij tabelu",
+      "date": "Datum",
+      "value": "Vrednost",
+      "noSeries": "Nema pitanja za trend",
+      "noSeriesText": "Trend se crta za pitanja tipa skala i broj.",
+      "since": "{{delta}} od {{date}}"
+    },
+    "templates": {
+      "new": "Novi šablon",
+      "newShort": "Novi upitnik",
+      "edit": "Šablon upitnika",
+      "description": "Opis (nije obavezno)",
+      "count": "Pitanja: {{n}}",
+      "emptyTitle": "Nema šablona upitnika",
+      "emptyText": "Napravi šablon i dodeljuj ga klijentima jednim izborom.",
+      "copyHint": "Izmena šablona ne menja već dodeljene check-in-e.",
+      "saved": "Šablon je sačuvan",
+      "deleted": "Šablon je obrisan"
+    }
+  },
+  "clientProfile": {
+    "actions": "Radnje sa klijentom",
+    "tabs": "Delovi profila",
+    "tab": {
+      "overview": "Pregled",
+      "training": "Treninzi",
+      "nutrition": "Ishrana",
+      "checkins": "Check-in"
+    },
+    "ended": "Bivši klijent",
+    "active": "aktivan/na {{when}}",
+    "stats30": "Poslednjih 30 dana",
+    "stat": {
+      "completed": "završenih treninga",
+      "missed": "propuštenih",
+      "upcoming": "zakazanih",
+      "checkins": "poslatih check-in-a",
+      "checkinsMissed": "propuštenih check-in-a",
+      "foodLog": "dana sa dnevnikom (7 d)"
+    },
+    "profile": "Profil",
+    "noProfile": "Klijent još nije popunio profil.",
+    "age": "Godine",
+    "notes": "Privatne napomene",
+    "notesPlaceholder": "Povrede, navike, dogovori… (vidiš samo ti)",
+    "notesPrivate": "Klijent ne vidi ove napomene.",
+    "notesSaved": "Napomene su sačuvane",
+    "upcoming": "Predstojeći",
+    "recent": "Skorašnji",
+    "noUpcoming": "Nema zakazanih treninga.",
+    "noRecent": "Nema treninga u poslednjih 30 dana.",
+    "todayMacros": "Danas",
+    "diary": "Dnevnik ishrane",
+    "diarySub": "Unosi {{n}} od poslednjih 7 dana",
+    "noPlan": "Nema aktivnog plana",
+    "activePlan": "Aktivni plan ishrane",
+    "createPlan": "Napravi plan ishrane"
+  }
+}

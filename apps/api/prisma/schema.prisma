@@ -1,0 +1,761 @@
+// Pocket Fitness v2 – model podataka. Faza 1: nalozi, treneri, veze, pozivnice, profil klijenta, notifikacije.
+
+generator client {
+  provider               = "prisma-client"
+  output                 = "../src/generated/prisma"
+  runtime                = "nodejs"
+  moduleFormat           = "esm"
+  importFileExtension    = "js"
+  generatedFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  COACH
+  CLIENT
+}
+
+enum Locale {
+  en
+  sr
+}
+
+enum Theme {
+  SYSTEM
+  LIGHT
+  DARK
+}
+
+/// Naplata nije u MVP-u (P9); svi su FREE, limiti se kasnije vezuju za plan.
+enum Plan {
+  FREE
+}
+
+enum CoachStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum CoachClientStatus {
+  ACTIVE
+  ENDED
+}
+
+/// EXPIRED se ne čuva – izračunava se iz expiresAt.
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  REVOKED
+}
+
+enum Sex {
+  MALE
+  FEMALE
+}
+
+enum Goal {
+  LOSE_FAT
+  BUILD_MUSCLE
+  RECOMPOSITION
+  GET_STRONGER
+  IMPROVE_FITNESS
+  HEALTH
+  OTHER
+}
+
+enum Experience {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum NotificationType {
+  COACH_REQUEST
+  COACH_APPROVED
+  COACH_REJECTED
+  INVITE_ACCEPTED
+  COACHING_ENDED
+  SESSION_SCHEDULED
+  SESSION_CANCELLED
+  SESSION_RESCHEDULED
+  SESSION_COMPLETED
+  SESSION_MISSED
+  SESSION_REMINDER
+  SESSION_OUTCOME_REMINDER
+  RESCHEDULE_REQUESTED
+  RESCHEDULE_ACCEPTED
+  RESCHEDULE_REJECTED
+  SESSION_COMMENT
+  MEAL_PLAN_ASSIGNED
+  MEAL_PLAN_COMMENT
+  NUTRITION_REMINDER
+  CHECKIN_ASSIGNED
+  CHECKIN_SUBMITTED
+  CHECKIN_REMINDER
+  CHECKIN_COMMENT
+}
+
+model User {
+  id                String    @id @default(uuid()) @db.Uuid
+  /// Uvek malim slovima.
+  email             String    @unique
+  passwordHash      String
+  name              String
+  role              Role
+  isAdmin           Boolean   @default(false)
+  locale            Locale    @default(en)
+  timezone          String    @default("Europe/Belgrade")
+  theme             Theme     @default(SYSTEM)
+  plan              Plan      @default(FREE)
+  /// Access tokeni izdati pre ovog trenutka više ne važe (promena/reset lozinke).
+  passwordChangedAt DateTime  @default(now())
+  /// Poslednji autentifikovan zahtev (osvežava se najviše na 10 min) – "neaktivan 3+ dana".
+  lastActiveAt      DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  coachProfile       CoachProfile?
+  clientProfile      ClientProfile?
+  clientLinks        CoachClient[]        @relation("CoachSide")
+  coachLinks         CoachClient[]        @relation("ClientSide")
+  invites            Invite[]             @relation("InviteCoach")
+  acceptedInvites    Invite[]             @relation("InviteClient")
+  refreshTokens      RefreshToken[]
+  passwordResets     PasswordResetToken[]
+  notifications      Notification[]
+  pushSubscriptions  PushSubscription[]
+  exercises          Exercise[]
+  workoutTemplates   WorkoutTemplate[]
+  coachSessions      TrainingSession[]    @relation("SessionCoach")
+  clientSessions     TrainingSession[]    @relation("SessionClient")
+  comments           Comment[]
+  rescheduleRequests RescheduleRequest[]
+  foods              Food[]
+  mealTemplates      MealTemplate[]
+  coachMealPlans     MealPlan[]           @relation("PlanCoach")
+  clientMealPlans    MealPlan[]           @relation("PlanClient")
+  macroGoals         MacroGoal[]          @relation("GoalClient")
+  foodLog            FoodLogEntry[]
+  waterLog           WaterLog[]
+  checkinTemplates   CheckinTemplate[]
+  coachCheckins      CheckinAssignment[]  @relation("CheckinCoach")
+  clientCheckins     CheckinAssignment[]  @relation("CheckinClient")
+  checkinInstances   CheckinInstance[]
+}
+
+model CoachProfile {
+  userId          String      @id @db.Uuid
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status          CoachStatus @default(PENDING)
+  headline        String?
+  reviewedAt      DateTime?
+  reviewedById    String?     @db.Uuid
+  rejectionReason String?
+  createdAt       DateTime    @default(now())
+
+  @@index([status, createdAt])
+}
+
+/// Istorija veza trener–klijent. Najviše jedna ACTIVE po klijentu (P5) – parcijalni unique indeks u migraciji.
+model CoachClient {
+  id         String            @id @default(uuid()) @db.Uuid
+  coachId    String            @db.Uuid
+  coach      User              @relation("CoachSide", fields: [coachId], references: [id], onDelete: Cascade)
+  clientId   String            @db.Uuid
+  client     User              @relation("ClientSide", fields: [clientId], references: [id], onDelete: Cascade)
+  status     CoachClientStatus @default(ACTIVE)
+  startedAt  DateTime          @default(now())
+  endedAt    DateTime?
+  endedById  String?           @db.Uuid
+  inviteId   String?           @unique @db.Uuid
+  /// Privatne napomene trenera o klijentu (P17) – klijent ih ne vidi.
+  coachNotes String?
+  invite     Invite?           @relation(fields: [inviteId], references: [id], onDelete: SetNull)
+
+  @@index([coachId, status])
+  @@index([clientId, status])
+}
+
+/// Lična, jednokratna pozivnica; važi 7 dana (P3).
+model Invite {
+  id           String       @id @default(uuid()) @db.Uuid
+  code         String       @unique
+  coachId      String       @db.Uuid
+  coach        User         @relation("InviteCoach", fields: [coachId], references: [id], onDelete: Cascade)
+  forName      String?
+  status       InviteStatus @default(PENDING)
+  createdAt    DateTime     @default(now())
+  expiresAt    DateTime
+  acceptedAt   DateTime?
+  acceptedById String?      @db.Uuid
+  acceptedBy   User?        @relation("InviteClient", fields: [acceptedById], references: [id], onDelete: SetNull)
+  revokedAt    DateTime?
+  link         CoachClient?
+
+  @@index([coachId, createdAt])
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// SHA-256 tokena; sam token je samo u httpOnly kolačiću.
+  tokenHash String    @unique
+  /// Svi tokeni nastali rotacijom iz istog logovanja. Ponovna upotreba starog tokena gasi celu porodicu.
+  familyId  String    @db.Uuid
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+  usedAt    DateTime?
+  revokedAt DateTime?
+  userAgent String?
+
+  @@index([userId])
+  @@index([familyId])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+/// Profil klijenta (P17); onboarding je preskočiv.
+model ClientProfile {
+  userId                  String      @id @db.Uuid
+  user                    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  birthDate               DateTime?   @db.Date
+  sex                     Sex?
+  heightCm                Int?
+  startWeightKg           Float?
+  goal                    Goal?
+  goalText                String?
+  experience              Experience?
+  healthNotes             String?
+  allergies               String?
+  onboardingCompletedAt   DateTime?
+  onboardingSkippedAt     DateTime?
+  /// Jutarnji podsetnik za ishranu (lokalno vreme "HH:mm"); null = isključen.
+  nutritionReminderTime   String?     @default("07:00")
+  nutritionReminderSentOn DateTime?   @db.Date
+  /// Jutarnji podsetnik za check-in (lokalno "HH:mm"); null = isključen.
+  checkinReminderTime     String?     @default("07:00")
+  checkinReminderSentOn   DateTime?   @db.Date
+  updatedAt               DateTime    @updatedAt
+}
+
+/// In-app centar notifikacija. Tekst pravi klijent po jeziku (i18n) iz type + data.
+model Notification {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @db.Uuid
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      NotificationType
+  data      Json             @default("{}")
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  @@index([userId, createdAt])
+}
+
+/// Web Push pretplata jednog uređaja/browsera. Endpoint je jedinstven; pri prijavi drugog korisnika na istom uređaju prelazi na njega.
+model PushSubscription {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint   String    @unique
+  p256dh     String
+  auth       String
+  userAgent  String?
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime?
+
+  @@index([userId])
+}
+
+// ---------- Faza 2: biblioteka treninga ----------
+
+enum MuscleGroup {
+  CHEST
+  BACK
+  LATS
+  TRAPS
+  SHOULDERS
+  BICEPS
+  TRICEPS
+  FOREARMS
+  CORE
+  OBLIQUES
+  LOWER_BACK
+  GLUTES
+  QUADS
+  HAMSTRINGS
+  CALVES
+  ADDUCTORS
+  ABDUCTORS
+  HIP_FLEXORS
+  FULL_BODY
+}
+
+enum MovementPattern {
+  PUSH
+  PULL
+  SQUAT
+  HINGE
+  LUNGE
+  CARRY
+  ROTATION
+  CORE
+  CARDIO
+  MOBILITY
+  ISOLATION
+}
+
+enum Equipment {
+  BODYWEIGHT
+  BARBELL
+  DUMBBELL
+  KETTLEBELL
+  CABLE
+  MACHINE
+  BAND
+  SMITH
+  BENCH
+  BALL
+  OTHER
+}
+
+enum WorkoutFocus {
+  PUSH
+  PULL
+  LEGS
+  UPPER
+  LOWER
+  FULL_BODY
+  CORE
+  CARDIO
+  MOBILITY
+}
+
+/// Vežba. ownerId null = zajednička biblioteka (održava admin – P19); inače trenerova (klijenti je vide read-only).
+model Exercise {
+  id           String                @id @default(uuid()) @db.Uuid
+  ownerId      String?               @db.Uuid
+  owner        User?                 @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  /// "Kopiraj u moju" – iz koje zajedničke vežbe je nastala.
+  copiedFromId String?               @db.Uuid
+  copiedFrom   Exercise?             @relation("ExerciseCopy", fields: [copiedFromId], references: [id], onDelete: SetNull)
+  copies       Exercise[]            @relation("ExerciseCopy")
+  name         String
+  description  String?
+  muscles      MuscleGroup[]
+  pattern      MovementPattern?
+  equipment    Equipment?
+  /// Samo link (P18); web ugrađuje YouTube/Vimeo/Loom/Dailymotion.
+  videoUrl     String?
+  archivedAt   DateTime?
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+  usages       WorkoutItemExercise[]
+
+  @@index([ownerId, archivedAt])
+  @@index([copiedFromId])
+}
+
+/// Šablon treninga trenera. Sesije (Faza 3) čuvaju kopiju (snapshot), pa izmena šablona ne menja istoriju.
+model WorkoutTemplate {
+  id          String            @id @default(uuid()) @db.Uuid
+  ownerId     String            @db.Uuid
+  owner       User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  focuses     WorkoutFocus[]
+  archivedAt  DateTime?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  blocks      WorkoutBlock[]
+  sessions    TrainingSession[]
+
+  @@index([ownerId, archivedAt, updatedAt])
+}
+
+model WorkoutBlock {
+  id         String          @id @default(uuid()) @db.Uuid
+  templateId String          @db.Uuid
+  template   WorkoutTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  position   Int
+  title      String
+  items      WorkoutItem[]
+
+  @@index([templateId, position])
+}
+
+/// Stavka bloka: jedna vežba ili superset (više vežbi zaredom bez odmora).
+model WorkoutItem {
+  id        String                @id @default(uuid()) @db.Uuid
+  blockId   String                @db.Uuid
+  block     WorkoutBlock          @relation(fields: [blockId], references: [id], onDelete: Cascade)
+  position  Int
+  note      String?
+  exercises WorkoutItemExercise[]
+
+  @@index([blockId, position])
+}
+
+model WorkoutItemExercise {
+  id           String      @id @default(uuid()) @db.Uuid
+  itemId       String      @db.Uuid
+  item         WorkoutItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  position     Int
+  /// Vežba se ne briše dok je u nekom šablonu – samo arhivira.
+  exerciseId   String      @db.Uuid
+  exercise     Exercise    @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+  /// Slobodan tekst: "4 × 6 @ RPE 8 · odmor 2–3 min".
+  prescription String      @default("")
+
+  @@index([itemId, position])
+  @@index([exerciseId])
+}
+
+// ---------- Faza 3: kalendar i sesije ----------
+
+enum SessionType {
+  IN_PERSON
+  ONLINE_LIVE
+  SELF_GUIDED
+}
+
+enum SessionStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+  MISSED
+}
+
+enum RescheduleStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
+}
+
+/// Jedan klijent po sesiji (P6). Trening je kopija (snapshot) – izmena šablona ne menja zakazane sesije.
+model TrainingSession {
+  id                   String              @id @default(uuid()) @db.Uuid
+  coachId              String              @db.Uuid
+  coach                User                @relation("SessionCoach", fields: [coachId], references: [id], onDelete: Cascade)
+  clientId             String              @db.Uuid
+  client               User                @relation("SessionClient", fields: [clientId], references: [id], onDelete: Cascade)
+  type                 SessionType
+  status               SessionStatus       @default(SCHEDULED)
+  /// Lokalni datum u zoni klijenta (i kad nema termina).
+  date                 DateTime            @db.Date
+  /// null = sesija bez termina (ceo dan).
+  startAt              DateTime?
+  endAt                DateTime?
+  title                String?
+  notes                String?
+  meetingUrl           String?
+  /// SessionWorkout (contracts) – kopija treninga sa stabilnim ključevima vežbi za čekiranje.
+  workout              Json?
+  workoutTemplateId    String?             @db.Uuid
+  workoutTemplate      WorkoutTemplate?    @relation(fields: [workoutTemplateId], references: [id], onDelete: SetNull)
+  completedAt          DateTime?
+  completedById        String?             @db.Uuid
+  cancelledAt          DateTime?
+  cancelledById        String?             @db.Uuid
+  cancelReason         String?
+  missedAt             DateTime?
+  /// null uz missedAt = automatski (samostalni trening posle 23:59).
+  missedById           String?             @db.Uuid
+  clientReminderSentAt DateTime?
+  coachReminderSentAt  DateTime?
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+  checks               SessionCheck[]
+  comments             Comment[]
+  rescheduleRequests   RescheduleRequest[]
+
+  @@index([coachId, date])
+  @@index([clientId, date])
+  @@index([status, type, date])
+  @@index([status, startAt])
+}
+
+/// Klijent čekira urađenu vežbu (P8); ključ je iz snapshot-a treninga.
+model SessionCheck {
+  sessionId   String          @db.Uuid
+  session     TrainingSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  exerciseKey String
+  checkedAt   DateTime        @default(now())
+
+  @@id([sessionId, exerciseKey])
+}
+
+/// Klijent traži pomeranje uživo/online sesije; trener prihvata ili odbija (P10).
+model RescheduleRequest {
+  id            String           @id @default(uuid()) @db.Uuid
+  sessionId     String           @db.Uuid
+  session       TrainingSession  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  requestedById String           @db.Uuid
+  requestedBy   User             @relation(fields: [requestedById], references: [id], onDelete: Cascade)
+  date          DateTime         @db.Date
+  startAt       DateTime?
+  endAt         DateTime?
+  message       String?
+  status        RescheduleStatus @default(PENDING)
+  respondedAt   DateTime?
+  createdAt     DateTime         @default(now())
+
+  @@index([sessionId, status])
+}
+
+/// Komentari (P16). Polimorfno: sada sesija; kasnije plan ishrane i odgovor na check-in.
+model Comment {
+  id                String           @id @default(uuid()) @db.Uuid
+  authorId          String           @db.Uuid
+  author            User             @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  sessionId         String?          @db.Uuid
+  session           TrainingSession? @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  mealPlanId        String?          @db.Uuid
+  mealPlan          MealPlan?        @relation(fields: [mealPlanId], references: [id], onDelete: Cascade)
+  checkinInstanceId String?          @db.Uuid
+  checkinInstance   CheckinInstance? @relation(fields: [checkinInstanceId], references: [id], onDelete: Cascade)
+  body              String
+  editedAt          DateTime?
+  createdAt         DateTime         @default(now())
+
+  @@index([sessionId, createdAt])
+  @@index([mealPlanId, createdAt])
+  @@index([checkinInstanceId, createdAt])
+}
+
+// ---------- Faza 4: ishrana ----------
+
+enum FoodUnit {
+  G
+  ML
+}
+
+enum MealPlanStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum VariantKind {
+  ANY
+  TRAINING
+  REST
+}
+
+enum GoalSource {
+  COACH
+  SELF
+}
+
+/// Namirnica, vrednosti na 100 g/ml (P12). ownerId null = zajednička baza; inače trenerova ili klijentova lična.
+model Food {
+  id           String    @id @default(uuid()) @db.Uuid
+  ownerId      String?   @db.Uuid
+  owner        User?     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  /// Trener "usvaja" klijentovu namirnicu → kopija u trenerovoj bazi.
+  copiedFromId String?   @db.Uuid
+  nameEn       String
+  nameSr       String?
+  brand        String?
+  unit         FoodUnit  @default(G)
+  kcal         Float
+  protein      Float
+  carbs        Float
+  fat          Float
+  fiber        Float?
+  /// Opciona porcija, npr. "1 jaje" = 55 g.
+  servingName  String?
+  servingSize  Float?
+  archivedAt   DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([ownerId, archivedAt])
+}
+
+/// Trenerov šablon obroka (ubacuje se u plan jednim dodirom).
+model MealTemplate {
+  id        String   @id @default(uuid()) @db.Uuid
+  ownerId   String   @db.Uuid
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name      String
+  /// [{ foodId, amount }]
+  items     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([ownerId])
+}
+
+/// Plan ishrane (P11): imenovane varijante dana → obroci → alternative (opcije) → namirnice.
+model MealPlan {
+  id        String         @id @default(uuid()) @db.Uuid
+  coachId   String         @db.Uuid
+  coach     User           @relation("PlanCoach", fields: [coachId], references: [id], onDelete: Cascade)
+  clientId  String         @db.Uuid
+  client    User           @relation("PlanClient", fields: [clientId], references: [id], onDelete: Cascade)
+  name      String
+  notes     String?
+  status    MealPlanStatus @default(ACTIVE)
+  /// SavedPlan (contracts): varijante sa obrocima i opcijama; čuva se kao celina.
+  variants  Json
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  comments  Comment[]
+
+  @@index([clientId, status])
+  @@index([coachId, updatedAt])
+}
+
+/// Cilj makroa (P14): trener → plan → klijent sam. Važi od datuma; najnoviji pobeđuje.
+model MacroGoal {
+  id          String     @id @default(uuid()) @db.Uuid
+  clientId    String     @db.Uuid
+  client      User       @relation("GoalClient", fields: [clientId], references: [id], onDelete: Cascade)
+  source      GoalSource
+  kcal        Int
+  protein     Int
+  carbs       Int
+  fat         Int
+  validFrom   DateTime   @db.Date
+  createdById String     @db.Uuid
+  createdAt   DateTime   @default(now())
+
+  @@index([clientId, source, validFrom])
+}
+
+/// Red po unosu, sa kopijom vrednosti (izmena namirnice ne menja istoriju).
+model FoodLogEntry {
+  id          String   @id @default(uuid()) @db.Uuid
+  clientId    String   @db.Uuid
+  client      User     @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  date        DateTime @db.Date
+  mealName    String
+  foodId      String?  @db.Uuid
+  name        String
+  amount      Float
+  unit        FoodUnit
+  kcal        Float
+  protein     Float
+  carbs       Float
+  fat         Float
+  /// Uneto iz plana (obrok + opcija) – za oznaku "uneto" kod obroka.
+  planMealKey String?
+  createdAt   DateTime @default(now())
+
+  @@index([clientId, date])
+}
+
+model WaterLog {
+  clientId String   @db.Uuid
+  client   User     @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  date     DateTime @db.Date
+  ml       Int
+
+  @@id([clientId, date])
+}
+
+// ---------- Check-in (Faza 5, P15) ----------
+
+enum CheckinRecurrence {
+  DAILY
+  EVERY_N_DAYS
+  WEEKDAYS
+}
+
+enum CheckinAssignmentStatus {
+  ACTIVE
+  PAUSED
+  ENDED
+}
+
+/// Trenerov šablon upitnika. Dodela čuva svoju kopiju pitanja, pa izmena šablona ne menja dodele.
+model CheckinTemplate {
+  id          String              @id @default(uuid()) @db.Uuid
+  ownerId     String              @db.Uuid
+  owner       User                @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  /// CheckinQuestion[] (contracts)
+  questions   Json
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  assignments CheckinAssignment[]
+
+  @@index([ownerId, name])
+}
+
+/// Dodela upitnika klijentu sa rasporedom. Instance se prave do "danas" (zona klijenta) – generatedThrough.
+model CheckinAssignment {
+  id               String                  @id @default(uuid()) @db.Uuid
+  coachId          String                  @db.Uuid
+  coach            User                    @relation("CheckinCoach", fields: [coachId], references: [id], onDelete: Cascade)
+  clientId         String                  @db.Uuid
+  client           User                    @relation("CheckinClient", fields: [clientId], references: [id], onDelete: Cascade)
+  templateId       String?                 @db.Uuid
+  template         CheckinTemplate?        @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  name             String
+  /// Trenutna pitanja (važe za instance koje još nisu poslate).
+  questions        Json
+  version          Int                     @default(1)
+  recurrence       CheckinRecurrence
+  intervalDays     Int?
+  /// ISO dani u nedelji (1 = ponedeljak … 7 = nedelja) za WEEKDAYS.
+  weekdays         Int[]
+  startDate        DateTime                @db.Date
+  endDate          DateTime?               @db.Date
+  status           CheckinAssignmentStatus @default(ACTIVE)
+  generatedThrough DateTime?               @db.Date
+  pausedAt         DateTime?
+  endedAt          DateTime?
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
+  instances        CheckinInstance[]
+
+  @@index([clientId, status])
+  @@index([coachId, status])
+}
+
+/// Jedan rok za popunjavanje. Poslat odgovor čuva kopiju pitanja na koja je odgovoreno.
+model CheckinInstance {
+  id           String            @id @default(uuid()) @db.Uuid
+  assignmentId String            @db.Uuid
+  assignment   CheckinAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  clientId     String            @db.Uuid
+  client       User              @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  dueDate      DateTime          @db.Date
+  answers      Json?
+  questions    Json?
+  submittedAt  DateTime?
+  late         Boolean           @default(false)
+  /// Trener je otvorio odgovor ("novi odgovori" na Danas).
+  coachSeenAt  DateTime?
+  updatedAt    DateTime          @updatedAt
+  comments     Comment[]
+
+  @@unique([assignmentId, dueDate])
+  @@index([clientId, dueDate])
+}
+
+// ---------- Sistem ----------
+
+/// Podešavanja/tajne koje aplikacija sama pravi (npr. VAPID ključevi kad nisu zadati kroz okruženje).
+model SystemSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}

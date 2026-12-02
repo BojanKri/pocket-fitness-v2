@@ -1,0 +1,238 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/t/calendar" text="" /></ion-buttons>
+    <ion-title>{{ 'newSession.title' | transloco }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <div class="pf-page">
+    <div class="steps" role="list">
+      @for (n of [1, 2, 3]; track n) {
+        <span role="listitem" [class.on]="step() >= n" [attr.aria-current]="step() === n ? 'step' : null"
+          >{{ n }} · {{ 'newSession.steps.' + n | transloco }}</span
+        >
+      }
+    </div>
+
+    @if (step() === 1) {
+      <section class="pf-field">
+        <span class="pf-field__label">{{ 'newSession.clients' | transloco }}</span>
+        @if (valueOf(clients)?.items?.length === 0) {
+          <pf-empty-state icon="clients" [title]="'newSession.noClients' | transloco" />
+        } @else {
+          <pf-chip-select
+            [options]="clientOptions()"
+            [(value)]="clientIds"
+            [label]="'newSession.clients' | transloco"
+          />
+          <span class="pf-field__hint">{{ 'newSession.clientsHint' | transloco }}</span>
+        }
+      </section>
+
+      <section class="pf-field">
+        <span class="pf-field__label">{{ 'newSession.type' | transloco }}</span>
+        <div class="types" role="radiogroup">
+          @for (ty of types; track ty) {
+            <button
+              type="button"
+              class="type"
+              role="radio"
+              [class.on]="type() === ty"
+              [attr.aria-checked]="type() === ty"
+              (click)="type.set(ty)"
+            >
+              <pf-icon [name]="typeIcon[ty]" [size]="22" [stroke]="1.75" />
+              {{ 'sessions.type.' + ty | transloco }}
+            </button>
+          }
+        </div>
+      </section>
+
+      <section class="pf-field">
+        <span class="pf-field__label">{{ 'newSession.date' | transloco }} · {{ dayLong(day()) }}</span>
+        <div class="dates" role="radiogroup">
+          @for (d of days; track d) {
+            <button
+              type="button"
+              class="date"
+              role="radio"
+              [class.on]="day() === d"
+              [attr.aria-checked]="day() === d"
+              [attr.aria-label]="dayLong(d)"
+              (click)="day.set(d)"
+            >
+              <small>{{ dow(d) }}</small>{{ dayNum(d) }}
+            </button>
+          }
+        </div>
+        <label class="pf-small pf-muted" for="otherDate">{{ 'newSession.otherDate' | transloco }}</label>
+        <input
+          id="otherDate"
+          class="pf-input"
+          type="date"
+          [min]="days[0]"
+          [value]="day()"
+          (input)="day.set($any($event.target).value || day())"
+        />
+      </section>
+
+      <label class="pf-between" style="justify-content: flex-start; gap: 10px">
+        <input
+          type="checkbox"
+          style="width: 22px; height: 22px; accent-color: var(--pf-accent)"
+          [checked]="allDay()"
+          (change)="allDay.set($any($event.target).checked)"
+        />
+        <span class="pf-text">{{ 'newSession.allDay' | transloco }}</span>
+      </label>
+
+      @if (!allDay()) {
+        <section class="pf-field">
+          <span class="pf-field__label"
+            >{{ 'newSession.time' | transloco }}
+            @if (timeStr()) {
+              · {{ timeStr() }}
+            }
+          </span>
+          <pf-chip-select
+            [options]="hourOptions()"
+            [multiple]="false"
+            [scroll]="true"
+            [value]="hour() ? [hour()!] : []"
+            (valueChange)="hour.set($event[0] ?? null)"
+          />
+          <pf-chip-select
+            [options]="minutes"
+            [multiple]="false"
+            [value]="[minute()]"
+            (valueChange)="minute.set($event[0] ?? '00')"
+          />
+          <span class="pf-field__hint">• {{ 'newSession.busy' | transloco }}</span>
+        </section>
+        <section class="pf-field">
+          <span class="pf-field__label">{{ 'newSession.duration' | transloco }}</span>
+          <pf-chip-select
+            [options]="durations"
+            [multiple]="false"
+            [value]="[duration()]"
+            (valueChange)="duration.set($event[0] ?? '60')"
+          />
+        </section>
+      }
+
+      @if (type() === 'ONLINE_LIVE') {
+        <div class="pf-field">
+          <label for="meet">{{ 'newSession.meetingUrl' | transloco }}</label>
+          <input
+            id="meet"
+            class="pf-input"
+            type="url"
+            inputmode="url"
+            placeholder="https://meet.google.com/…"
+            [value]="meetingUrl()"
+            (input)="meetingUrl.set($any($event.target).value)"
+          />
+        </div>
+      }
+    } @else if (step() === 2) {
+      <section class="pf-field">
+        <span class="pf-field__label">{{ 'newSession.workout' | transloco }}</span>
+        <div class="pf-choices" role="radiogroup">
+          <label class="pf-choice">
+            <input
+              type="radio"
+              name="tpl"
+              [checked]="templateId() === null"
+              (change)="templateId.set(null)"
+            />
+            <span class="pf-choice__body"
+              ><span class="pf-choice__title">{{ 'newSession.noWorkout' | transloco }}</span></span
+            >
+            <span class="pf-choice__dot"></span>
+          </label>
+          @for (w of valueOf(templates)?.items; track w.id) {
+            <label class="pf-choice">
+              <input
+                type="radio"
+                name="tpl"
+                [checked]="templateId() === w.id"
+                (change)="templateId.set(w.id)"
+              />
+              <span class="pf-choice__body">
+                <span class="pf-choice__title">{{ w.name }}</span>
+                <span class="pf-choice__sub">{{
+                  'library.stats' | transloco: { blocks: w.blockCount, exercises: w.exerciseCount }
+                }}</span>
+              </span>
+              <span class="pf-choice__dot"></span>
+            </label>
+          }
+        </div>
+      </section>
+      <div class="pf-field">
+        <label for="stitle">{{ 'newSession.sessionTitle' | transloco }}</label>
+        <input
+          id="stitle"
+          class="pf-input"
+          maxlength="80"
+          [placeholder]="templateName() ?? ''"
+          [value]="title()"
+          (input)="title.set($any($event.target).value)"
+        />
+      </div>
+      <div class="pf-field">
+        <label for="snotes">{{ 'newSession.notes' | transloco }}</label>
+        <textarea
+          id="snotes"
+          class="pf-input"
+          rows="3"
+          maxlength="2000"
+          [value]="notes()"
+          (input)="notes.set($any($event.target).value)"
+        ></textarea>
+      </div>
+    } @else {
+      <dl class="review pf-card">
+        <dt>{{ 'newSession.review.clients' | transloco }}</dt>
+        <dd>{{ clientNames() }}</dd>
+        <dt>{{ 'newSession.review.when' | transloco }}</dt>
+        <dd>
+          {{ dayLong(day()) }} ·
+          {{ allDay() ? ('sessions.allDay' | transloco) : timeStr() + ' · ' + duration() + ' min' }}
+        </dd>
+        <dt>{{ 'newSession.review.type' | transloco }}</dt>
+        <dd>{{ 'sessions.type.' + type() | transloco }}</dd>
+        <dt>{{ 'newSession.review.workout' | transloco }}</dt>
+        <dd>{{ title().trim() || templateName() || ('newSession.noWorkout' | transloco) }}</dd>
+      </dl>
+    }
+
+    @if (error()) {
+      <p class="pf-field__error" role="alert">{{ error()! | transloco }}</p>
+    }
+    <div class="pf-spacer"></div>
+    <div class="footer">
+      @if (step() > 1) {
+        <button type="button" class="pf-btn pf-btn--outline" style="flex: 1" (click)="back()">
+          {{ 'newSession.back' | transloco }}
+        </button>
+      }
+      @if (step() < 3) {
+        <button type="button" class="pf-btn" style="flex: 2" (click)="next()">
+          {{ 'newSession.next' | transloco }}
+        </button>
+      } @else {
+        <button type="button" class="pf-btn" style="flex: 2" (click)="submit()" [disabled]="busy()">
+          @if (busy()) {
+            <ion-spinner name="crescent" />
+          } @else {
+            {{
+              (clientIds().length > 1 ? 'newSession.submitN' : 'newSession.submit')
+                | transloco: { n: clientIds().length }
+            }}
+          }
+        </button>
+      }
+    </div>
+  </div>
+</ion-content>
