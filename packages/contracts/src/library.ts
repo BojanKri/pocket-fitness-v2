@@ -136,9 +136,33 @@ export type UpdateExerciseBody = z.input<typeof UpdateExerciseBody>;
 
 // ---------- Šabloni treninga ----------
 
+/** Propisana serija: ponavljanja (ili raspon), vreme (za vežbe na vreme) i opterećenje. */
+export const TargetSet = z.object({
+  /** REPS: broj ponavljanja; null = "max" (koliko može). */
+  reps: z.number().int().min(1).max(200).nullable().default(null),
+  /** Gornja granica raspona (npr. 8–12). */
+  repsMax: z.number().int().min(1).max(200).nullable().default(null),
+  /** TIME: trajanje serije u sekundama. */
+  seconds: z.number().int().min(1).max(3600).nullable().default(null),
+  kg: z.number().min(0).max(1000).nullable().default(null),
+  warmup: z.boolean().default(false),
+});
+export type TargetSet = z.infer<typeof TargetSet>;
+
+/** Strukturisano propisivanje vežbe; `prescription` (slobodan tekst) ostaje kao dodatna napomena. */
+export const ExerciseTarget = z.object({
+  mode: z.enum(['REPS', 'TIME']).default('REPS'),
+  sets: z.array(TargetSet).min(1).max(12),
+  rpe: z.number().min(1).max(10).multipleOf(0.5).nullable().default(null),
+  restSec: z.number().int().min(0).max(900).nullable().default(null),
+  tempo: z.string().trim().max(12).nullable().default(null),
+});
+export type ExerciseTarget = z.infer<typeof ExerciseTarget>;
+
 export const WorkoutItemExerciseInput = z.object({
   exerciseId: z.uuid(),
   prescription: z.string().trim().max(200).default(''),
+  target: ExerciseTarget.nullable().default(null),
 });
 
 export const WorkoutItemInput = z.object({
@@ -180,7 +204,13 @@ export const Workout = z.object({
       items: z.array(
         z.object({
           note: z.string().nullable(),
-          exercises: z.array(z.object({ exercise: WorkoutExerciseRef, prescription: z.string() })),
+          exercises: z.array(
+            z.object({
+              exercise: WorkoutExerciseRef,
+              prescription: z.string(),
+              target: ExerciseTarget.nullable(),
+            }),
+          ),
         }),
       ),
     }),

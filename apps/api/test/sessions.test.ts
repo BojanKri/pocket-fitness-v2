@@ -429,6 +429,235 @@ describe('čekiranje, komentari, izmena', () => {
   });
 });
 
+describe('propisane serije, dnevnik serija i ocena', () => {
+  /** Šablon sa strukturisanim propisivanjem: bench 2 serije, dip bez cilja. */
+  async function targetTemplate(coach: Session, admin: Session) {
+    const ex = async (name: string) =>
+      (await call('POST', '/api/exercises', admin, { name, shared: true })).json().id as string;
+    const squat = await ex('Squat');
+    const plank = await ex('Plank');
+    const r = await call('POST', '/api/workouts', coach, {
+      name: 'Noge',
+      blocks: [
+        {
+          title: 'Glavni',
+          items: [
+            {
+              exercises: [
+                {
+                  exerciseId: squat,
+                  prescription: 'pauza dole',
+                  target: {
+                    mode: 'REPS',
+                    sets: [
+                      { reps: 5, kg: 80 },
+                      { reps: 5, kg: 80 },
+                    ],
+                    rpe: 8,
+                    restSec: 120,
+                    tempo: '3010',
+                  },
+                },
+              ],
+            },
+            { exercises: [{ exerciseId: plank }] },
+          ],
+        },
+      ],
+    });
+    expect(r.statusCode, r.body).toBe(201);
+    return { id: r.json().id as string, squat, plank };
+  }
+
+  const keysOf = (d: SessionDetail) => d.workout!.blocks[0]!.items.map((i) => i.exercises[0]!.key);
+
+  it('šablon čuva cilj; kopija u sesiji ga nosi; duplikat i "sačuvaj kao šablon" takođe', async () => {
+    const { admin, coach, mina } = await setup();
+    const t = await targetTemplate(coach, admin);
+    const w = (await call('GET', `/api/workouts/${t.id}`, coach)).json();
+    expect(w.blocks[0].items[0].exercises[0]).toMatchObject({
+      prescription: 'pauza dole',
+      target: {
+        mode: 'REPS',
+        sets: [
+          { reps: 5, repsMax: null, seconds: null, kg: 80, warmup: false },
+          { reps: 5, kg: 80 },
+        ],
+        rpe: 8,
+        restSec: 120,
+        tempo: '3010',
+      },
+    });
+    expect(w.blocks[0].items[1].exercises[0].target).toBeNull();
+
+    const dup = await call('POST', `/api/workouts/${t.id}/duplicate`, coach, { name: 'Noge 2' });
+    const dw = (await call('GET', `/api/workouts/${dup.json().id}`, coach)).json();
+    expect(dw.blocks[0].items[0].exercises[0].target.sets).toHaveLength(2);
+
+    const [s] = await schedule(coach, {
+      clientIds: [mina.user.id],
+      type: 'SELF_GUIDED',
+      date: today(),
+      workoutTemplateId: t.id,
+    });
+    const d = (await call('GET', `/api/sessions/${s!.id}`, mina)).json() as SessionDetail;
+    expect(d.workout!.blocks[0]!.items[0]!.exercises[0]!.target).toMatchObject({ rpe: 8, restSec: 120 });
+    expect(d).toMatchObject({
+      sets: [],
+      previous: {},
+      feedback: null,
+      can: { logSets: true, feedback: false },
+    });
+
+    const saved = await call('POST', `/api/sessions/${s!.id}/save-as-template`, coach, { name: 'Kopija' });
+    const sw = (await call('GET', `/api/workouts/${saved.json().id}`, coach)).json();
+    expect(sw.blocks[0].items[0].exercises[0].target.tempo).toBe('3010');
+  });
+
+  it('klijent upisuje serije; sve propisane → vežba čekirana; poništena serija → nije', async () => {
+    const { admin, coach, mina } = await setup();
+    const t = await targetTemplate(coach, admin);
+    const [s] = await schedule(coach, {
+      clientIds: [mina.user.id],
+      type: 'SELF_GUIDED',
+      date: today(),
+      workoutTemplateId: t.id,
+    });
+    const url = `/api/sessions/${s!.id}/sets`;
+    const [squat, plank] = keysOf((await call('GET', `/api/sessions/${s!.id}`, mina)).json());
+    // Samostalni trening: trener ne upisuje.
+    expect(
+      (await call('PUT', url, coach, { exerciseKey: squat, setIndex: 0, done: true, reps: 5, kg: 80 }))
+        .statusCode,
+    ).toBe(403);
+    expect((await call('PUT', url, mina, { exerciseKey: 'nema', setIndex: 0, done: true })).statusCode).toBe(
+      404,
+    );
+
+    let d = (
+      await call('PUT', url, mina, { exerciseKey: squat, setIndex: 0, done: true, reps: 5, kg: 80 })
+    ).json() as SessionDetail;
+    expect(d.sets).toEqual([{ exerciseKey: squat, setIndex: 0, reps: 5, seconds: null, kg: 80 }]);
+    expect(d.checks).toEqual([]);
+    d = (
+      await call('PUT', url, mina, { exerciseKey: squat, setIndex: 1, done: true, reps: 4, kg: 82.5 })
+    ).json();
+    expect(d.checks).toEqual([squat]);
+    expect(d.progress.done).toBe(1);
+    // Izmena upisane serije ne menja čekiranje.
+    d = (
+      await call('PUT', url, mina, { exerciseKey: squat, setIndex: 1, done: true, reps: 5, kg: 82.5 })
+    ).json();
+    expect(d.sets[1]).toMatchObject({ reps: 5, kg: 82.5 });
+    expect(d.checks).toEqual([squat]);
+    d = (await call('PUT', url, mina, { exerciseKey: squat, setIndex: 1, done: false })).json();
+    expect(d.checks).toEqual([]);
+    expect(d.sets).toHaveLength(1);
+
+    // Vežba bez cilja: serije se upisuju, čekira se ručno.
+    d = (await call('PUT', url, mina, { exerciseKey: plank, setIndex: 0, done: true, seconds: 60 })).json();
+    expect(d.sets.find((x) => x.exerciseKey === plank)).toMatchObject({ seconds: 60 });
+    expect(d.checks).toEqual([]);
+
+    // Promena treninga briše upisane serije.
+    const edited = await call('PATCH', `/api/sessions/${s!.id}`, coach, { workoutTemplateId: t.id });
+    expect(edited.json().sets).toEqual([]);
+  });
+
+  it('istovremeni upisi poslednjih serija → vežba je čekirana', async () => {
+    const { admin, coach, mina } = await setup();
+    const t = await targetTemplate(coach, admin);
+    const [s] = await schedule(coach, {
+      clientIds: [mina.user.id],
+      type: 'SELF_GUIDED',
+      date: today(),
+      workoutTemplateId: t.id,
+    });
+    const [squat] = keysOf((await call('GET', `/api/sessions/${s!.id}`, mina)).json());
+    const log = (setIndex: number) =>
+      call('PUT', `/api/sessions/${s!.id}/sets`, mina, {
+        exerciseKey: squat,
+        setIndex,
+        done: true,
+        reps: 5,
+        kg: 80,
+      });
+    const rs = await Promise.all([log(0), log(1)]);
+    expect(rs.map((r) => r.statusCode)).toEqual([200, 200]);
+    const d = (await call('GET', `/api/sessions/${s!.id}`, mina)).json() as SessionDetail;
+    expect(d.sets).toHaveLength(2);
+    expect(d.checks).toEqual([squat]);
+  });
+
+  it('uživo: i trener upisuje serije; "prošli put" iz ranije sesije', async () => {
+    const { admin, coach, mina, luka } = await setup();
+    const t = await targetTemplate(coach, admin);
+    const [first] = await schedule(coach, {
+      clientIds: [mina.user.id],
+      type: 'IN_PERSON',
+      date: today(),
+      workoutTemplateId: t.id,
+    });
+    const [squat1] = keysOf((await call('GET', `/api/sessions/${first!.id}`, coach)).json());
+    const log = (who: Session, id: string, key: string, setIndex: number, kg: number) =>
+      call('PUT', `/api/sessions/${id}/sets`, who, { exerciseKey: key, setIndex, done: true, reps: 5, kg });
+    expect((await log(coach, first!.id, squat1!, 0, 80)).statusCode).toBe(200);
+    expect((await log(mina, first!.id, squat1!, 1, 85)).statusCode).toBe(200);
+
+    // Ista vežba za Luku ne ulazi u Minin "prošli put".
+    const [lukas] = await schedule(coach, {
+      clientIds: [luka.user.id],
+      type: 'IN_PERSON',
+      date: today(),
+      workoutTemplateId: t.id,
+    });
+    const [lukaSquat] = keysOf((await call('GET', `/api/sessions/${lukas!.id}`, coach)).json());
+    await log(coach, lukas!.id, lukaSquat!, 0, 120);
+
+    const [next] = await schedule(coach, {
+      clientIds: [mina.user.id],
+      type: 'SELF_GUIDED',
+      date: addDaysToDate(today(), 7),
+      workoutTemplateId: t.id,
+    });
+    const d = (await call('GET', `/api/sessions/${next!.id}`, mina)).json() as SessionDetail;
+    const [squat2, plank2] = keysOf(d);
+    expect(d.previous[squat2!]).toEqual({
+      date: today(),
+      sets: [
+        { setIndex: 0, reps: 5, seconds: null, kg: 80 },
+        { setIndex: 1, reps: 5, seconds: null, kg: 85 },
+      ],
+    });
+    expect(d.previous[plank2!]).toBeUndefined();
+    // Buduća sesija se još ne upisuje.
+    expect(d.can.logSets).toBe(false);
+  });
+
+  it('ocena: samo klijent, posle završetka; trener obavešten jednom', async () => {
+    const { coach, mina } = await setup();
+    const [s] = await schedule(coach, { clientIds: [mina.user.id], type: 'SELF_GUIDED', date: today() });
+    const url = `/api/sessions/${s!.id}/feedback`;
+    expect((await call('PUT', url, mina, { rpe: 7 })).statusCode).toBe(403);
+    await call('POST', `/api/sessions/${s!.id}/complete`, mina);
+    expect((await call('PUT', url, coach, { rpe: 7 })).statusCode).toBe(403);
+    expect((await call('PUT', url, mina, { rpe: 11 })).statusCode).toBe(400);
+    const d = (
+      await call('PUT', url, mina, { rpe: 8, feeling: 4, durationMin: 55, note: 'Teško ali dobro' })
+    ).json() as SessionDetail;
+    expect(d.feedback).toMatchObject({ rpe: 8, feeling: 4, durationMin: 55, note: 'Teško ali dobro' });
+    expect((await notes(coach))[0]).toMatchObject({
+      type: 'SESSION_FEEDBACK',
+      data: { clientName: 'Mina', rpe: 8, variant: 'byClient' },
+    });
+    // Ispravka ocene: bez nove notifikacije, isto vreme ocene.
+    const again = (await call('PUT', url, mina, { rpe: 9 })).json() as SessionDetail;
+    expect(again.feedback).toMatchObject({ rpe: 9, feeling: null, at: d.feedback!.at });
+    expect((await notes(coach)).filter((n) => n.type === 'SESSION_FEEDBACK')).toHaveLength(1);
+    expect((await call('GET', `/api/sessions/${s!.id}`, coach)).json().feedback.rpe).toBe(9);
+  });
+});
+
 describe('periodični poslovi', () => {
   it('samostalni nezavršen do 23:59 → propušten (oba obaveštena), jednom', async () => {
     const { coach, mina } = await setup();

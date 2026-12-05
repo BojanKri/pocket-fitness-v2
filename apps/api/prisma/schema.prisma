@@ -90,6 +90,7 @@ enum NotificationType {
   RESCHEDULE_ACCEPTED
   RESCHEDULE_REJECTED
   SESSION_COMMENT
+  SESSION_FEEDBACK
   MEAL_PLAN_ASSIGNED
   MEAL_PLAN_COMMENT
   NUTRITION_REMINDER
@@ -132,6 +133,7 @@ model User {
   workoutTemplates   WorkoutTemplate[]
   coachSessions      TrainingSession[]    @relation("SessionCoach")
   clientSessions     TrainingSession[]    @relation("SessionClient")
+  setLogs            SessionSetLog[]      @relation("SetLogClient")
   comments           Comment[]
   rescheduleRequests RescheduleRequest[]
   foods              Food[]
@@ -418,8 +420,10 @@ model WorkoutItemExercise {
   /// Vežba se ne briše dok je u nekom šablonu – samo arhivira.
   exerciseId   String      @db.Uuid
   exercise     Exercise    @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
-  /// Slobodan tekst: "4 × 6 @ RPE 8 · odmor 2–3 min".
+  /// Slobodan tekst – dodatna napomena (stari šabloni: celo propisivanje, npr. "4 × 6 @ RPE 8").
   prescription String      @default("")
+  /// ExerciseTarget (contracts): serije, ponavljanja/vreme, kg, RPE, odmor, tempo.
+  target       Json?
 
   @@index([itemId, position])
   @@index([exerciseId])
@@ -478,9 +482,16 @@ model TrainingSession {
   missedById           String?             @db.Uuid
   clientReminderSentAt DateTime?
   coachReminderSentAt  DateTime?
+  /// Ocena klijenta posle treninga (koliko teško 1–10, osećaj 1–5, trajanje, napomena).
+  feedbackRpe          Int?
+  feedbackFeeling      Int?
+  feedbackDurationMin  Int?
+  feedbackNote         String?
+  feedbackAt           DateTime?
   createdAt            DateTime            @default(now())
   updatedAt            DateTime            @updatedAt
   checks               SessionCheck[]
+  setLogs              SessionSetLog[]
   comments             Comment[]
   rescheduleRequests   RescheduleRequest[]
 
@@ -498,6 +509,26 @@ model SessionCheck {
   checkedAt   DateTime        @default(now())
 
   @@id([sessionId, exerciseKey])
+}
+
+/// Urađena serija (šta je stvarno podignuto). exerciseId i clientId su tu zbog "prošli put" i istorije vežbe.
+model SessionSetLog {
+  sessionId   String          @db.Uuid
+  session     TrainingSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  exerciseKey String
+  setIndex    Int
+  /// Bez FK: istorija ostaje i ako se vežba kasnije obriše.
+  exerciseId  String          @db.Uuid
+  clientId    String          @db.Uuid
+  client      User            @relation("SetLogClient", fields: [clientId], references: [id], onDelete: Cascade)
+  reps        Int?
+  seconds     Int?
+  kg          Float?
+  loggedById  String          @db.Uuid
+  updatedAt   DateTime        @updatedAt
+
+  @@id([sessionId, exerciseKey, setIndex])
+  @@index([clientId, exerciseId])
 }
 
 /// Klijent traži pomeranje uživo/online sesije; trener prihvata ili odbija (P10).

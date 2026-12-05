@@ -63,6 +63,10 @@ export function permissions(
     markMissed: coach && scheduled && now >= (isLive(s.type) ? end : start),
     edit: coach && scheduled,
     check: client && (scheduled || s.status === 'COMPLETED') && now >= dayStart,
+    // Serije upisuje klijent; kod treninga uživo/online i trener (radi zajedno sa klijentom).
+    logSets:
+      (client || (coach && isLive(s.type))) && (scheduled || s.status === 'COMPLETED') && now >= dayStart,
+    feedback: client && s.status === 'COMPLETED',
     comment: coach || client,
   };
 }

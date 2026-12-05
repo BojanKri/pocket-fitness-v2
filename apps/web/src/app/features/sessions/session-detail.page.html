@@ -18,7 +18,7 @@
   </ion-toolbar>
 </ion-header>
 <ion-content>
-  <div class="pf-page">
+  <div class="pf-page" [class.with-rest]="restLeft() !== null">
     @if (session.isLoading() && !s()) {
       <div class="pf-skeleton" style="height: 120px"></div>
       <div class="pf-skeleton" style="height: 260px"></div>
@@ -148,6 +148,114 @@
         </div>
       }
 
+      <!-- Ocena posle treninga -->
+      @if (x.feedback || x.can.feedback) {
+        <section class="pf-card fb" aria-labelledby="fb-title">
+          <h2 id="fb-title" class="pf-h3">
+            {{ (coachView ? 'sessions.feedback.coachTitle' : 'sessions.feedback.title') | transloco }}
+          </h2>
+          @if (x.can.feedback && (fbEditing() || !x.feedback)) {
+            <span class="pf-small pf-muted" id="fb-rpe">{{ 'sessions.feedback.rpe' | transloco }}</span>
+            <div class="scale" role="radiogroup" aria-labelledby="fb-rpe">
+              @for (n of rpeScale; track n) {
+                <button
+                  type="button"
+                  role="radio"
+                  [attr.aria-checked]="fb().rpe === n"
+                  [class.on]="fb().rpe === n"
+                  (click)="patchFb({ rpe: n })"
+                >
+                  {{ n }}
+                </button>
+              }
+            </div>
+            <div class="pf-between pf-small pf-muted scale-ends">
+              <span>{{ 'sessions.feedback.easy' | transloco }}</span>
+              <span>{{ 'sessions.feedback.max' | transloco }}</span>
+            </div>
+            <span class="pf-small pf-muted" id="fb-feel">{{ 'sessions.feedback.feeling' | transloco }}</span>
+            <div class="scale scale--feel" role="radiogroup" aria-labelledby="fb-feel">
+              @for (n of feelings; track n) {
+                <button
+                  type="button"
+                  role="radio"
+                  [attr.aria-checked]="fb().feeling === n"
+                  [attr.aria-label]="'sessions.feedback.feel' + n | transloco"
+                  [class.on]="fb().feeling === n"
+                  (click)="patchFb({ feeling: fb().feeling === n ? null : n })"
+                >
+                  {{ feelEmoji[n] }}
+                </button>
+              }
+            </div>
+            <div class="pf-field">
+              <label for="fb-dur" class="pf-small pf-muted">{{
+                'sessions.feedback.duration' | transloco
+              }}</label>
+              <div class="pf-input-wrap">
+                <input
+                  id="fb-dur"
+                  class="pf-input"
+                  inputmode="numeric"
+                  [value]="fb().duration"
+                  (input)="patchFb({ duration: $any($event.target).value })"
+                />
+                <span class="pf-input-wrap__unit">min</span>
+              </div>
+            </div>
+            <textarea
+              class="pf-input"
+              rows="2"
+              maxlength="1000"
+              [attr.aria-label]="'sessions.feedback.note' | transloco"
+              [placeholder]="'sessions.feedback.notePlaceholder' | transloco"
+              [value]="fb().note"
+              (input)="patchFb({ note: $any($event.target).value })"
+            ></textarea>
+            <div class="pf-between">
+              @if (x.feedback) {
+                <button type="button" class="pf-btn pf-btn--ghost pf-btn--sm" (click)="fbEditing.set(false)">
+                  {{ 'common.cancel' | transloco }}
+                </button>
+              }
+              <button
+                type="button"
+                class="pf-btn pf-btn--sm"
+                style="flex: 1"
+                (click)="sendFeedback()"
+                [disabled]="busy() || !fb().rpe"
+              >
+                {{ 'sessions.feedback.send' | transloco }}
+              </button>
+            </div>
+          } @else if (x.feedback; as f) {
+            <div class="fb__sum">
+              <span class="fb__rpe"
+                ><strong>{{ f.rpe }}</strong
+                >/10
+                <span class="pf-small pf-muted">{{ 'sessions.feedback.rpeShort' | transloco }}</span></span
+              >
+              @if (f.feeling) {
+                <span class="pf-text"
+                  >{{ feelEmoji[f.feeling] }} {{ 'sessions.feedback.feel' + f.feeling | transloco }}</span
+                >
+              }
+              @if (f.durationMin) {
+                <span class="pf-text pf-muted">{{ f.durationMin }} min</span>
+              }
+            </div>
+            @if (f.note) {
+              <p class="pf-text" style="margin: 0; white-space: pre-line">“{{ f.note }}”</p>
+            }
+            @if (x.can.feedback) {
+              <button type="button" class="pf-btn pf-btn--ghost pf-btn--sm" (click)="openFeedback()">
+                {{ 'sessions.feedback.edit' | transloco }}
+              </button>
+            }
+          }
+        </section>
+      }
+
       @if (x.notes) {
         <section class="pf-stack pf-stack--sm">
           <h2 class="pf-eyebrow">{{ 'sessions.notes' | transloco }}</h2>
@@ -210,8 +318,16 @@
                         }
                         {{ e.name }}
                       </span>
-                      @if (e.prescription) {
-                        <span class="pf-small pf-muted">{{ e.prescription }}</span>
+                      @if (rxLine(e); as rx) {
+                        <span class="pf-small rx"
+                          >{{ rx.sets }}
+                          @if (rx.extras) {
+                            <span class="pf-muted">· {{ rx.extras }}</span>
+                          }
+                        </span>
+                      }
+                      @if (noteOf(e); as n) {
+                        <span class="pf-small pf-muted">{{ n }}</span>
                       }
                     </span>
                     @if (e.videoUrl) {
@@ -225,6 +341,19 @@
                       </button>
                     }
                   </div>
+                  @if (x.can.logSets || setsByKey()[e.key] || x.previous[e.key]) {
+                    <pf-set-log
+                      class="ex__sets"
+                      [name]="e.name"
+                      [target]="targetOf(e)"
+                      [logged]="setsByKey()[e.key] ?? noSets"
+                      [previous]="x.previous[e.key]"
+                      [canLog]="x.can.logSets"
+                      [labels]="labels()"
+                      [lang]="lang()"
+                      (logSet)="logSet(e, $event)"
+                    />
+                  }
                 }
                 @if (it.note) {
                   <p class="pf-small pf-muted note">{{ it.note }}</p>
@@ -282,6 +411,22 @@
       </section>
     }
   </div>
+
+  @if (restLeft() !== null) {
+    <div slot="fixed" class="rest" [class.rest--done]="restLeft() === 0" role="timer">
+      <pf-icon name="clock" [size]="20" />
+      <span class="rest__time">{{
+        restLeft() === 0 ? ('sessions.rest.done' | transloco) : fmtRest(restLeft()!)
+      }}</span>
+      @if (restLeft()! > 0) {
+        <span class="rest__label">{{ 'sessions.rest.label' | transloco }}</span>
+        <button type="button" class="rest__btn" (click)="addRest(15)">+15 s</button>
+      }
+      <button type="button" class="rest__btn" (click)="stopRest()">
+        {{ (restLeft() === 0 ? 'common.close' : 'sessions.rest.skip') | transloco }}
+      </button>
+    </div>
+  }
 
   <ion-modal
     class="pf-sheet"

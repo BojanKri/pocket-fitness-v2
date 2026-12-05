@@ -10,7 +10,7 @@ import {
   type ReorderEndCustomEvent,
 } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import type { Exercise, SaveWorkoutBody, Workout, WorkoutFocus } from '@pf/contracts';
+import type { Exercise, ExerciseTarget, SaveWorkoutBody, Workout, WorkoutFocus } from '@pf/contracts';
 import { Api } from '../../core/api/api.service';
 import { errorKey } from '../../core/api/errors';
 import { Toasts } from '../../core/ui/toast.service';
@@ -20,11 +20,15 @@ import { PAGE } from '../../ui/ionic';
 import { ExerciseList } from './exercise-list';
 import { chipOptions } from './labels';
 import { rememberExercise } from './recent';
+import { parsePrescription, targetLabels, targetText } from './target';
+import { TargetEditor } from './target-editor';
 
 type ExerciseRef = Workout['blocks'][number]['items'][number]['exercises'][number]['exercise'];
 interface DExercise {
   exercise: ExerciseRef;
+  /** Slobodan tekst – dodatna napomena uz propisane serije. */
   prescription: string;
+  target: ExerciseTarget | null;
 }
 interface DItem {
   key: string;
@@ -38,7 +42,6 @@ interface DBlock {
 }
 type PickTarget = { kind: 'newItem'; blockKey: string } | { kind: 'superset'; itemKey: string };
 
-const PRESETS = ['3 × 10', '3 × 12', '4 × 8', '5 × 5', '3 × 8–10', '3 × max', '30 s', '60 s'];
 let seq = 0;
 const key = () => `k${++seq}`;
 const ref = (e: Exercise): ExerciseRef => ({
@@ -59,6 +62,7 @@ const ref = (e: Exercise): ExerciseRef => ({
     ChipSelect,
     ExerciseList,
     Icon,
+    TargetEditor,
     TranslocoPipe,
   ],
   template: `
@@ -145,11 +149,14 @@ const ref = (e: Exercise): ExerciseRef => ({
                         @for (e of it.exercises; track $index) {
                           <span class="item__ex">
                             <span class="pf-h3">{{ e.exercise.name }}</span>
+                            @if (e.target) {
+                              <span class="pf-small rx">{{ rxText(e.target) }}</span>
+                            }
                             @if (e.prescription || e.exercise.archived) {
                               <span class="pf-small pf-muted">
                                 {{ e.prescription }}
                                 @if (e.exercise.archived) {
-                                  · {{ 'builder.archivedExercise' | transloco }}
+                                  {{ e.prescription ? '·' : '' }} {{ 'builder.archivedExercise' | transloco }}
                                 }
                               </span>
                             }
@@ -232,7 +239,8 @@ const ref = (e: Exercise): ExerciseRef => ({
       >
         <ng-template>
           @if (editingItem(); as it) {
-            <div class="pf-page sheet">
+            <!-- Superset sa više vežbi zna da bude viši od ekrana: list se skroluje. -->
+            <div class="pf-page sheet ion-content-scroll-host">
               <h2 class="pf-h2">
                 {{ (it.exercises.length > 1 ? 'builder.supersetTitle' : 'builder.itemTitle') | transloco }}
               </h2>
@@ -250,6 +258,15 @@ const ref = (e: Exercise): ExerciseRef => ({
                       </button>
                     }
                   </div>
+                  <pf-target-editor
+                    [uid]="'t' + ei"
+                    [target]="e.target"
+                    [modeLabels]="{
+                      REPS: 'target.modeReps' | transloco,
+                      TIME: 'target.modeTime' | transloco,
+                    }"
+                    (changed)="setTarget(it.key, ei, $event)"
+                  />
                   <label class="pf-visually-hidden" [for]="'rx' + ei">{{
                     'builder.prescription' | transloco
                   }}</label>
@@ -260,13 +277,6 @@ const ref = (e: Exercise): ExerciseRef => ({
                     (input)="setPrescription(it.key, ei, $any($event.target).value)"
                     [placeholder]="'builder.prescriptionPlaceholder' | transloco"
                     maxlength="200"
-                  />
-                  <pf-chip-select
-                    [options]="presets"
-                    [multiple]="false"
-                    [scroll]="true"
-                    [value]="[e.prescription]"
-                    (valueChange)="setPrescription(it.key, ei, $event[0] ?? '')"
                   />
                 </div>
               }
@@ -420,10 +430,16 @@ const ref = (e: Exercise): ExerciseRef => ({
       padding-top: 28px;
       padding-bottom: calc(24px + env(safe-area-inset-bottom));
       min-height: 0;
+      max-height: calc(100dvh - 40px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
     }
     .ex {
-      gap: 10px;
+      gap: 12px;
       padding: 14px;
+    }
+    .rx {
+      font-weight: 600;
     }
   `,
 })
@@ -438,7 +454,13 @@ export default class WorkoutBuilderPage {
   /** Prazno = novi šablon. */
   readonly id = input<string>();
   protected readonly focusOptions = chipOptions().focuses;
-  protected readonly presets = PRESETS.map((p) => ({ value: p, label: p }));
+  protected rxText(t: ExerciseTarget) {
+    return targetText(
+      t,
+      targetLabels((k) => this.t.translate(k)),
+      this.t.getActiveLang(),
+    );
+  }
 
   protected readonly name = signal('');
   protected readonly description = signal('');
@@ -489,7 +511,13 @@ export default class WorkoutBuilderPage {
         items: b.items.map((it) => ({
           key: key(),
           note: it.note ?? '',
-          exercises: it.exercises.map((e) => ({ exercise: e.exercise, prescription: e.prescription })),
+          exercises: it.exercises.map((e) => {
+            // Stari slobodan tekst koji se može razumeti postaje propisane serije.
+            const parsed = e.target ? null : parsePrescription(e.prescription);
+            return parsed
+              ? { exercise: e.exercise, prescription: '', target: parsed }
+              : { exercise: e.exercise, prescription: e.prescription, target: e.target };
+          }),
         })),
       })),
     );
@@ -574,7 +602,7 @@ export default class WorkoutBuilderPage {
     const target = this.pickTarget();
     if (!target) return;
     rememberExercise(e.id);
-    const ex: DExercise = { exercise: ref(e), prescription: '' };
+    const ex: DExercise = { exercise: ref(e), prescription: '', target: null };
     if (target.kind === 'newItem') {
       const item: DItem = { key: key(), note: '', exercises: [ex] };
       this.edit(() =>
@@ -602,6 +630,13 @@ export default class WorkoutBuilderPage {
     this.updateItem(itemKey, (it) => ({
       ...it,
       exercises: it.exercises.map((e, i) => (i === index ? { ...e, prescription: value } : e)),
+    }));
+  }
+
+  setTarget(itemKey: string, index: number, target: ExerciseTarget | null) {
+    this.updateItem(itemKey, (it) => ({
+      ...it,
+      exercises: it.exercises.map((e, i) => (i === index ? { ...e, target } : e)),
     }));
   }
 
@@ -634,6 +669,7 @@ export default class WorkoutBuilderPage {
           exercises: it.exercises.map((e) => ({
             exerciseId: e.exercise.id,
             prescription: e.prescription.trim(),
+            target: e.target,
           })),
         })),
       })),

@@ -116,7 +116,9 @@ test('klijent čekira vežbu u današnjem treningu, trener vidi isti napredak', 
     .first()
     .locator('a.card')
     .click();
-  const box = active(k).getByRole('checkbox').first();
+  const box = active(k)
+    .getByRole('checkbox', { name: /^Urađeno: / })
+    .first();
   await expect(box).toBeVisible();
   const before = await box.getAttribute('aria-checked');
   await box.click();
@@ -130,6 +132,6 @@ test('klijent čekira vežbu u današnjem treningu, trener vidi isti napredak', 
   await login(c, 'marko@pocket.local');
   await c.goto(new URL(k.url()).pathname);
   await expect(active(c).getByText(progress).first()).toBeVisible();
-  // Trener ne čekira umesto klijenta.
-  await expect(active(c).getByRole('checkbox')).toHaveCount(0);
+  // Trener ne čekira vežbu umesto klijenta (uživo sme da upisuje serije).
+  await expect(active(c).getByRole('checkbox', { name: /^Urađeno: / })).toHaveCount(0);
 });

@@ -1,5 +1,12 @@
 import { randomBytes } from 'node:crypto';
-import type { NotificationType, SessionDetail, SessionSummary, SessionWorkout } from '@pf/contracts';
+import type {
+  ExerciseTarget,
+  NotificationType,
+  PreviousSets,
+  SessionDetail,
+  SessionSummary,
+  SessionWorkout,
+} from '@pf/contracts';
 import type { Db, Prisma } from '../../db.js';
 import { AppError, notFound } from '../../lib/errors.js';
 import { iso, isoOrNull } from '../../lib/time.js';
@@ -20,6 +27,10 @@ export const summaryInclude = {
 export const detailInclude = {
   ...summaryInclude,
   checks: { select: { exerciseKey: true } },
+  setLogs: {
+    select: { exerciseKey: true, setIndex: true, reps: true, seconds: true, kg: true },
+    orderBy: [{ exerciseKey: 'asc' }, { setIndex: 'asc' }],
+  },
   comments: { orderBy: { createdAt: 'asc' }, include: { author: { select: { id: true, name: true } } } },
   rescheduleRequests: { where: { status: 'PENDING' }, orderBy: { createdAt: 'desc' }, take: 1 },
 } satisfies Prisma.TrainingSessionInclude;
@@ -27,7 +38,25 @@ export const detailInclude = {
 type SummaryRow = Prisma.TrainingSessionGetPayload<{ include: typeof summaryInclude }>;
 type DetailRow = Prisma.TrainingSessionGetPayload<{ include: typeof detailInclude }>;
 
-const workoutOf = (row: { workout: unknown }) => (row.workout ?? null) as SessionWorkout | null;
+/** Kopija treninga iz sesije; starije kopije nemaju `target` (dopuni se null). */
+export function workoutOf(row: { workout: unknown }): SessionWorkout | null {
+  const w = (row.workout ?? null) as SessionWorkout | null;
+  if (!w) return null;
+  return {
+    ...w,
+    blocks: w.blocks.map((b) => ({
+      ...b,
+      items: b.items.map((i) => ({
+        ...i,
+        exercises: i.exercises.map((e) => ({ ...e, target: e.target ?? null })),
+      })),
+    })),
+  };
+}
+
+/** Sve vežbe iz kopije treninga (ključ → vežba). */
+export const sessionExercises = (w: SessionWorkout | null) =>
+  w ? w.blocks.flatMap((b) => b.items.flatMap((i) => i.exercises)) : [];
 const exerciseCount = (w: SessionWorkout | null) =>
   w ? w.blocks.reduce((n, b) => n + b.items.reduce((m, i) => m + i.exercises.length, 0), 0) : 0;
 
@@ -62,13 +91,30 @@ export const ruleSession = (row: SummaryRow): RuleSession => ({
   hasPendingRequest: row._count.rescheduleRequests > 0,
 });
 
-export function toDetail(row: DetailRow, viewerId: string, now = new Date()): SessionDetail {
+export function toDetail(
+  row: DetailRow,
+  viewerId: string,
+  now = new Date(),
+  previous: Record<string, PreviousSets> = {},
+): SessionDetail {
   const req = row.rescheduleRequests[0];
   return {
     ...toSummary(row),
     notes: row.notes,
     workout: workoutOf(row),
     checks: row.checks.map((c) => c.exerciseKey),
+    sets: row.setLogs,
+    previous,
+    feedback:
+      row.feedbackAt && row.feedbackRpe !== null
+        ? {
+            rpe: row.feedbackRpe,
+            feeling: row.feedbackFeeling,
+            durationMin: row.feedbackDurationMin,
+            note: row.feedbackNote,
+            at: iso(row.feedbackAt),
+          }
+        : null,
     comments: row.comments.map((c) => ({
       id: c.id,
       author: c.author,
@@ -105,6 +151,62 @@ export async function loadForUser(db: Db, userId: string, id: string): Promise<D
   });
   if (!row) throw notFound('Session not found');
   return row;
+}
+
+/**
+ * "Prošli put": za svaku vežbu iz sesije – serije iste vežbe iz poslednje ranije sesije klijenta
+ * u kojoj su upisane (po ključu vežbe u ovoj sesiji).
+ */
+export async function previousSets(
+  db: Db,
+  row: Pick<DetailRow, 'id' | 'clientId' | 'date' | 'workout'>,
+): Promise<Record<string, PreviousSets>> {
+  const exercises = sessionExercises(workoutOf(row));
+  if (!exercises.length) return {};
+  const logs = await db.sessionSetLog.findMany({
+    where: {
+      clientId: row.clientId,
+      exerciseId: { in: [...new Set(exercises.map((e) => e.exerciseId))] },
+      sessionId: { not: row.id },
+      session: { date: { lte: row.date }, status: { not: 'CANCELLED' } },
+    },
+    select: {
+      sessionId: true,
+      exerciseId: true,
+      exerciseKey: true,
+      setIndex: true,
+      reps: true,
+      seconds: true,
+      kg: true,
+      session: { select: { date: true } },
+    },
+    orderBy: [{ session: { date: 'desc' } }, { updatedAt: 'desc' }],
+    take: 1000,
+  });
+  const byExercise = new Map<string, PreviousSets>();
+  const source = new Map<string, string>(); // exerciseId → sessionId:exerciseKey
+  for (const l of logs) {
+    const tag = `${l.sessionId}:${l.exerciseKey}`;
+    if (!source.has(l.exerciseId)) {
+      source.set(l.exerciseId, tag);
+      byExercise.set(l.exerciseId, { date: dbToDate(l.session.date), sets: [] });
+    }
+    if (source.get(l.exerciseId) !== tag) continue;
+    byExercise
+      .get(l.exerciseId)!
+      .sets.push({ setIndex: l.setIndex, reps: l.reps, seconds: l.seconds, kg: l.kg });
+  }
+  const out: Record<string, PreviousSets> = {};
+  for (const e of exercises) {
+    const p = byExercise.get(e.exerciseId);
+    if (p) out[e.key] = { ...p, sets: [...p.sets].sort((a, b) => a.setIndex - b.setIndex) };
+  }
+  return out;
+}
+
+/** Detalj sesije sa "prošli put" (jedan dodatni upit). */
+export async function detailFor(db: Db, row: DetailRow, viewerId: string, now = new Date()) {
+  return toDetail(row, viewerId, now, await previousSets(db, row));
 }
 
 export const notAllowed = () =>
@@ -151,6 +253,7 @@ export async function snapshotFromTemplate(
           name: e.exercise.name,
           videoUrl: e.exercise.videoUrl,
           prescription: e.prescription,
+          target: (e.target ?? null) as ExerciseTarget | null,
         })),
       })),
     })),

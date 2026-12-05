@@ -104,6 +104,7 @@ export const NOTIFICATION_ICON: Record<Notification['type'], IconName> = {
   RESCHEDULE_ACCEPTED: 'check',
   RESCHEDULE_REJECTED: 'close',
   SESSION_COMMENT: 'comment',
+  SESSION_FEEDBACK: 'trend',
   MEAL_PLAN_ASSIGNED: 'nutrition',
   MEAL_PLAN_COMMENT: 'comment',
   NUTRITION_REMINDER: 'nutrition',

@@ -5,7 +5,9 @@ import {
   CheckBody,
   CommentBody,
   CreateSessionsBody,
+  FeedbackBody,
   IdParams,
+  LogSetBody,
   Ok,
   RescheduleBody,
   RescheduleRequestBody,
@@ -24,15 +26,18 @@ import { authOf, requireApprovedCoach } from '../../plugins/auth.js';
 import { notify } from '../notifications/service.js';
 import { validReschedule } from './rules.js';
 import {
+  detailFor,
   invalidTime,
   loadForUser,
   notAllowed,
   notifyOther,
   sessionData,
+  sessionExercises,
   snapshotFromTemplate,
   summaryInclude,
   toDetail,
   toSummary,
+  workoutOf,
 } from './service.js';
 
 type When = { date: string; startAt?: string | undefined; durationMin?: number | undefined };
@@ -66,7 +71,7 @@ export const sessionRoutes: FastifyPluginAsyncZod = async (app) => {
   });
 
   const detail = async (userId: string, id: string) =>
-    toDetail(await loadForUser(app.db, userId, id), userId);
+    detailFor(app.db, await loadForUser(app.db, userId, id), userId);
   const guard = async (userId: string, id: string, action: keyof SessionPermissions) => {
     const row = await loadForUser(app.db, userId, id);
     if (!toDetail(row, userId).can[action]) throw notAllowed();
@@ -185,7 +190,10 @@ export const sessionRoutes: FastifyPluginAsyncZod = async (app) => {
           },
         });
         // Novi trening = staro čekiranje više ne važi.
-        if (workout !== undefined) await tx.sessionCheck.deleteMany({ where: { sessionId: row.id } });
+        if (workout !== undefined) {
+          await tx.sessionCheck.deleteMany({ where: { sessionId: row.id } });
+          await tx.sessionSetLog.deleteMany({ where: { sessionId: row.id } });
+        }
       });
       return detail(userId, row.id);
     },
@@ -436,6 +444,82 @@ export const sessionRoutes: FastifyPluginAsyncZod = async (app) => {
     },
   );
 
+  // ---------- Dnevnik serija ----------
+
+  app.put(
+    '/:id/sets',
+    { schema: { tags, params: IdParams, body: LogSetBody, response: { 200: SessionDetail } } },
+    async (req) => {
+      const { userId } = authOf(req);
+      const row = await guard(userId, req.params.id, 'logSets');
+      const b = req.body;
+      const ex = sessionExercises(workoutOf(row)).find((e) => e.key === b.exerciseKey);
+      if (!ex) throw notFound('Exercise not found in this session');
+      const where = { sessionId: row.id, exerciseKey: b.exerciseKey };
+      await app.db.$transaction(async (tx) => {
+        // Brzi uzastopni upisi: jedan po jedan po sesiji, da brojanje serija bude tačno.
+        await tx.$queryRaw`SELECT 1 FROM "TrainingSession" WHERE id = ${row.id}::uuid FOR UPDATE`;
+        const before = await tx.sessionSetLog.count({ where });
+        if (b.done) {
+          const data = { reps: b.reps, seconds: b.seconds, kg: b.kg, loggedById: userId };
+          await tx.sessionSetLog.upsert({
+            where: { sessionId_exerciseKey_setIndex: { ...where, setIndex: b.setIndex } },
+            create: {
+              ...where,
+              setIndex: b.setIndex,
+              exerciseId: ex.exerciseId,
+              clientId: row.clientId,
+              ...data,
+            },
+            update: data,
+          });
+        } else {
+          await tx.sessionSetLog.deleteMany({ where: { ...where, setIndex: b.setIndex } });
+        }
+        // Sve propisane serije upisane → vežba je urađena; ako se neka poništi, više nije.
+        const planned = ex.target?.sets.length ?? 0;
+        if (!planned) return;
+        const after = await tx.sessionSetLog.count({ where });
+        if (after >= planned && before < planned)
+          await tx.sessionCheck.upsert({
+            where: { sessionId_exerciseKey: where },
+            create: where,
+            update: {},
+          });
+        else if (after < planned && before >= planned) await tx.sessionCheck.deleteMany({ where });
+      });
+      return detail(userId, row.id);
+    },
+  );
+
+  // ---------- Ocena posle treninga ----------
+
+  app.put(
+    '/:id/feedback',
+    { schema: { tags, params: IdParams, body: FeedbackBody, response: { 200: SessionDetail } } },
+    async (req) => {
+      const { userId } = authOf(req);
+      const row = await guard(userId, req.params.id, 'feedback');
+      const b = req.body;
+      await app.db.$transaction(async (tx) => {
+        await tx.trainingSession.update({
+          where: { id: row.id },
+          data: {
+            feedbackRpe: b.rpe,
+            feedbackFeeling: b.feeling,
+            feedbackDurationMin: b.durationMin,
+            feedbackNote: b.note || null,
+            feedbackAt: row.feedbackAt ?? new Date(),
+          },
+        });
+        // Trener dobija obaveštenje samo prvi put (izmene ocene ga ne uznemiravaju).
+        if (!row.feedbackAt)
+          await notifyOther(tx, row, userId, 'SESSION_FEEDBACK', sessionData(row, { rpe: b.rpe }));
+      });
+      return detail(userId, row.id);
+    },
+  );
+
   // ---------- Komentari (P16) ----------
 
   app.post(
@@ -510,7 +594,10 @@ export const sessionRoutes: FastifyPluginAsyncZod = async (app) => {
         focuses: never[];
         blocks: {
           title: string;
-          items: { note: string | null; exercises: { exerciseId: string; prescription: string }[] }[];
+          items: {
+            note: string | null;
+            exercises: { exerciseId: string; prescription: string; target?: object | null }[];
+          }[];
         }[];
       } | null;
       if (!w) throw badRequest('Session has no workout');
@@ -533,6 +620,7 @@ export const sessionRoutes: FastifyPluginAsyncZod = async (app) => {
                       position: ei,
                       exerciseId: e.exerciseId,
                       prescription: e.prescription,
+                      ...(e.target ? { target: e.target } : {}),
                     })),
                   },
                 })),

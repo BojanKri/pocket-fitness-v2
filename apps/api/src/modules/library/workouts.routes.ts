@@ -7,6 +7,7 @@ import {
   Workout,
   WorkoutList,
   WorkoutListQuery,
+  type ExerciseTarget,
   type Workout as WorkoutDto,
 } from '@pf/contracts';
 import type { Db, Prisma } from '../../db.js';
@@ -50,6 +51,7 @@ function toDto(t: Full): WorkoutDto {
         note: it.note,
         exercises: it.exercises.map((e) => ({
           prescription: e.prescription,
+          target: (e.target ?? null) as ExerciseTarget | null,
           exercise: {
             id: e.exercise.id,
             name: e.exercise.name,
@@ -86,6 +88,7 @@ const blocksCreate = (body: Body) => ({
             position: ei,
             exerciseId: e.exerciseId,
             prescription: e.prescription,
+            ...(e.target ? { target: e.target } : {}),
           })),
         },
       })),
@@ -229,6 +232,7 @@ export const workoutRoutes: FastifyPluginAsyncZod = async (app) => {
                       position: e.position,
                       exerciseId: e.exerciseId,
                       prescription: e.prescription,
+                      ...(e.target ? { target: e.target as Prisma.InputJsonValue } : {}),
                     })),
                   },
                 })),

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { DateOnly } from './common.js';
-import { WorkoutFocus } from './library.js';
+import { ExerciseTarget, WorkoutFocus } from './library.js';
 
 /** P7: Uživo · Online uživo (opcioni link za poziv) · Samostalni trening. */
 export const SessionType = z.enum(['IN_PERSON', 'ONLINE_LIVE', 'SELF_GUIDED']);
@@ -30,6 +30,8 @@ export const SessionWorkout = z.object({
               name: z.string(),
               videoUrl: z.string().nullable(),
               prescription: z.string(),
+              /** Starije sesije nemaju strukturisano propisivanje. */
+              target: ExerciseTarget.nullable().default(null),
             }),
           ),
         }),
@@ -102,14 +104,51 @@ export const SessionPermissions = z.object({
   markMissed: z.boolean(),
   edit: z.boolean(),
   check: z.boolean(),
+  /** Upis urađenih serija: klijent; kod treninga uživo/online i trener. */
+  logSets: z.boolean(),
+  /** Ocena posle treninga: klijent, kad je trening završen. */
+  feedback: z.boolean(),
   comment: z.boolean(),
 });
 export type SessionPermissions = z.infer<typeof SessionPermissions>;
+
+/** Urađena serija (šta je stvarno podignuto). */
+export const LoggedSet = z.object({
+  exerciseKey: z.string(),
+  setIndex: z.number().int(),
+  reps: z.number().int().nullable(),
+  seconds: z.number().int().nullable(),
+  kg: z.number().nullable(),
+});
+export type LoggedSet = z.infer<typeof LoggedSet>;
+
+/** "Prošli put": serije iste vežbe iz poslednje ranije sesije klijenta. */
+export const PreviousSets = z.object({
+  date: DateOnly,
+  sets: z.array(LoggedSet.omit({ exerciseKey: true })),
+});
+export type PreviousSets = z.infer<typeof PreviousSets>;
+
+/** Ocena klijenta posle treninga. */
+export const SessionFeedback = z.object({
+  /** Koliko je bilo teško, 1–10. */
+  rpe: z.number().int().min(1).max(10),
+  /** Kako se osećao/la, 1 (loše) – 5 (odlično). */
+  feeling: z.number().int().min(1).max(5).nullable(),
+  durationMin: z.number().int().min(1).max(600).nullable(),
+  note: z.string().nullable(),
+  at: z.iso.datetime(),
+});
+export type SessionFeedback = z.infer<typeof SessionFeedback>;
 
 export const SessionDetail = SessionSummary.extend({
   notes: z.string().nullable(),
   workout: SessionWorkout.nullable(),
   checks: z.array(z.string()),
+  sets: z.array(LoggedSet),
+  /** Po ključu vežbe u ovoj sesiji. */
+  previous: z.record(z.string(), PreviousSets),
+  feedback: SessionFeedback.nullable(),
   comments: z.array(Comment),
   pendingRequest: RescheduleRequest.nullable(),
   completedAt: z.iso.datetime().nullable(),
@@ -173,5 +212,22 @@ export type RescheduleRequestBody = z.input<typeof RescheduleRequestBody>;
 
 export const CancelSessionBody = z.object({ reason: z.string().trim().max(500).optional() });
 export const CheckBody = z.object({ checked: z.boolean() });
+/** Upis ili brisanje (done: false) jedne serije. */
+export const LogSetBody = z.object({
+  exerciseKey: z.string().min(1).max(40),
+  setIndex: z.number().int().min(0).max(19),
+  done: z.boolean(),
+  reps: z.number().int().min(0).max(500).nullable().default(null),
+  seconds: z.number().int().min(0).max(7200).nullable().default(null),
+  kg: z.number().min(0).max(1000).nullable().default(null),
+});
+export type LogSetBody = z.input<typeof LogSetBody>;
+export const FeedbackBody = z.object({
+  rpe: z.number().int().min(1).max(10),
+  feeling: z.number().int().min(1).max(5).nullable().default(null),
+  durationMin: z.number().int().min(1).max(600).nullable().default(null),
+  note: z.string().trim().max(1000).nullable().default(null),
+});
+export type FeedbackBody = z.input<typeof FeedbackBody>;
 export const CommentBody = z.object({ body: z.string().trim().min(1).max(2000) });
 export const SaveAsTemplateBody = z.object({ name: z.string().trim().min(1).max(80) });

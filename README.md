@@ -65,7 +65,8 @@ apps/web/public/i18n/ sr.json, en.json
 
 - Vežbe: zajednička biblioteka (ownerId = null, održava admin) + trenerove; klijent vidi zajedničke i vežbe svog trenera, samo za čitanje.
 - "Kopiraj u moju" pravi trenerovu kopiju zajedničke vežbe; originalna se tada ne prikazuje duplo.
-- Šablon: blokovi → stavke → vežbe (2+ vežbe u stavci = superset), propisano kao slobodan tekst po vežbi.
+- Šablon: blokovi → stavke → vežbe (2+ vežbe u stavci = superset).
+- Propisivanje po vežbi (`target`, JSON): ponavljanja (ili raspon / max) ili vreme, broj serija, kg, RPE, odmor, tempo; iste za sve serije ili različite po seriji (zagrevanje). Slobodan tekst (`prescription`) je napomena. Stari tekst tipa „4 × 8 @ 60 kg“ se pri otvaranju u sastavljaču sam pretvara u serije (`library/target.ts`).
 - Video je samo link; web ugrađuje YouTube (nocookie), Vimeo, Loom i Dailymotion, sve ostalo prikazuje kao link.
 - e2e upisuje test podatke ("E2E …") u lokalnu bazu; `npm run db:reset` vraća čist seed.
 
@@ -74,6 +75,9 @@ apps/web/public/i18n/ sr.json, en.json
 - Tipovi: uživo, online uživo (link za poziv), samostalni. Jedan klijent po sesiji; zakazivanje za više klijenata pravi više sesija.
 - Pravila statusa su u `apps/api/src/modules/sessions/rules.ts` (čiste funkcije + testovi); API vraća `can` za svaku sesiju.
 - Sesija čuva kopiju treninga (izmena šablona ne menja zakazane sesije); vežbe imaju stabilne ključeve za čekiranje.
+- Dnevnik serija (`SessionSetLog`): `PUT /api/sessions/:id/sets` – upisuje klijent, kod uživo/online i trener (`can.logSets`). Kad su upisane sve propisane serije, vežba se sama čekira. Detalj sesije vraća `sets` i `previous` („prošli put“: ista vežba iz poslednje ranije sesije klijenta).
+- Ocena posle treninga: `PUT /api/sessions/:id/feedback` (klijent, posle završetka) – težina 1–10, osećaj 1–5, trajanje, napomena; trener dobija `SESSION_FEEDBACK` samo prvi put.
+- Web: serije su unapred popunjene (propisano → prošli put), upis je jedan dodir; posle serije tajmer odmora (propisani ili 90 s, vibracija na kraju).
 - Poslovi svakog minuta (`sessions/jobs.ts`): samostalni posle 23:59 → propušteno, podsetnik klijentu 30 min pre, treneru "Označi ishod" 24 h posle.
 
 ## Ishrana

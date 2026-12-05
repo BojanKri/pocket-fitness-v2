@@ -3,6 +3,8 @@ import { Injectable, inject } from '@angular/core';
 import { firstValueFrom, type Observable } from 'rxjs';
 import type {
   ClientDetail,
+  FeedbackBody,
+  LogSetBody,
   CoachAttention,
   AnswerCheckinBody,
   CheckinAssignment,
@@ -216,6 +218,10 @@ export class SessionsApi {
     this.p(this.http.post<SessionDetail>(this.url(id, `/reschedule-requests/${requestId}/${decision}`), {}));
   check = (id: string, key: string, checked: boolean) =>
     this.p(this.http.put<Ok>(this.url(id, `/checks/${encodeURIComponent(key)}`), { checked }));
+  logSet = (id: string, body: LogSetBody) =>
+    this.p(this.http.put<SessionDetail>(this.url(id, '/sets'), body));
+  feedback = (id: string, body: FeedbackBody) =>
+    this.p(this.http.put<SessionDetail>(this.url(id, '/feedback'), body));
   comment = (id: string, body: string) =>
     this.p(this.http.post<SessionDetail>(this.url(id, '/comments'), { body }));
   editComment = (id: string, commentId: string, body: string) =>
