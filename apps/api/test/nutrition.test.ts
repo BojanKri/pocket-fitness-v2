@@ -290,19 +290,66 @@ describe('dan ishrane i dnevnik', () => {
 
     const asCoach = await day(coach, `&clientId=${mina.user.id}`);
     expect(asCoach).toMatchObject({ editable: false, totals: { kcal: 400 } });
-    expect(
-      (
-        await call('POST', '/api/nutrition/log', coach, {
-          date: today(),
-          mealName: 'X',
-          foodId: oats.id,
-          amount: 10,
-        })
-      ).statusCode,
-    ).toBe(403);
+    // Trenerov upis ide u njegov dnevnik – klijentov ne dira ni preko clientId-a.
+    await call('POST', '/api/nutrition/log', coach, {
+      clientId: mina.user.id,
+      date: today(),
+      mealName: 'X',
+      foodId: oats.id,
+      amount: 10,
+    });
+    expect((await day(mina)).totals.kcal).toBe(400);
+    for (const r of [
+      await call('PATCH', `/api/nutrition/log/${d.entries[0]!.id}`, coach, { amount: 1 }),
+      await call('DELETE', `/api/nutrition/log/${d.entries[0]!.id}`, coach),
+    ])
+      expect(r.statusCode).toBe(404);
     expect(
       (await call('DELETE', `/api/nutrition/log/${d.entries[0]!.id}`, mina)).json().entries,
     ).toHaveLength(0);
+  });
+
+  it('trener vodi svoju ishranu: dnevnik, voda, sopstveni cilj; klijent to ne vidi', async () => {
+    const { coach, mina, oats, shake } = await setup();
+    let d = (
+      await call('POST', '/api/nutrition/log', coach, {
+        date: today(),
+        mealName: 'Doručak',
+        foodId: shake.id,
+        amount: 50,
+      })
+    ).json() as NutritionDay;
+    expect(d).toMatchObject({ editable: true, plan: null, totals: { kcal: 100 } });
+    d = (await call('PATCH', `/api/nutrition/log/${d.entries[0]!.id}`, coach, { amount: 100 })).json();
+    expect(d.totals.kcal).toBe(200);
+    await call('POST', '/api/nutrition/log', coach, {
+      date: today(),
+      mealName: 'Ručak',
+      foodId: oats.id,
+      amount: 100,
+    });
+    expect((await call('PUT', '/api/nutrition/water', coach, { date: today(), ml: 500 })).statusCode).toBe(
+      200,
+    );
+    expect(
+      (await call('PUT', '/api/nutrition/goal', coach, { kcal: 2600, protein: 190, carbs: 280, fat: 80 }))
+        .statusCode,
+    ).toBe(200);
+    expect(await day(coach)).toMatchObject({
+      editable: true,
+      totals: { kcal: 600 },
+      waterMl: 500,
+      goal: { kcal: 2600, source: 'SELF' },
+      reminderTime: null,
+    });
+
+    // Klijentkinja ne vidi trenerov dan, a trenerov cilj za sebe nije cilj za nju.
+    expect(await day(mina, `&clientId=${coach.user.id}`)).toMatchObject({ totals: { kcal: 0 }, goal: null });
+    // Kopiraj juče radi i treneru; podsetnik ostaje samo klijentima.
+    const tomorrow = addDaysToDate(today(), 1);
+    d = (await call('POST', '/api/nutrition/log/copy-day', coach, { from: today(), to: tomorrow })).json();
+    expect(d).toMatchObject({ date: tomorrow, totals: { kcal: 600 } });
+    expect((await call('PUT', '/api/nutrition/reminder', coach, { time: '07:00' })).statusCode).toBe(403);
   });
 
   it('šabloni obroka (trener)', async () => {

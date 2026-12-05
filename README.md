@@ -84,6 +84,7 @@ apps/web/public/i18n/ sr.json, en.json
 - Cilj: cilj trenera → cilj varijante iz aktivnog plana → sopstveni cilj klijenta.
 - Unos u dnevnik čuva kopiju vrednosti (izmena namirnice ili plana ne menja istoriju). „Dodaj u dnevnik“ iz plana je jedan dodir; ponovni dodir poništava.
 - Jutarnji podsetnik: `nutrition/jobs.ts` (u minutnom poslu sesija), u zoni klijenta, samo uz aktivan plan.
+- Trener vodi i svoju ishranu (`/my-nutrition`, ulaz sa Danas i iz Profila): `/api/nutrition/*` bez `clientId` = sopstveni dan (dnevnik, voda, sopstveni cilj, „Kopiraj juče“); bez plana i podsetnika. Sa `clientId` trener dan klijenta samo gleda.
 
 ## Check-in
 

@@ -179,6 +179,12 @@ export const routes: Routes = [
     canActivate: [areaGuard('coach')],
     ...page(() => import('./features/nutrition/nutrition-day.page')),
   },
+  // Trener vodi svoju ishranu (dnevnik, voda, sopstveni cilj).
+  {
+    path: 'my-nutrition',
+    canActivate: [areaGuard('coach')],
+    ...page(() => import('./features/nutrition/nutrition-day.page')),
+  },
 
   // Check-in (Faza 5)
   {

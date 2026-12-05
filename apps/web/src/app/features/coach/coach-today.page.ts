@@ -140,6 +140,15 @@ interface Row {
           }
         </section>
 
+        <a class="pf-row own" routerLink="/my-nutrition">
+          <span class="pf-row__icon"><pf-icon name="nutrition" [stroke]="1.75" /></span>
+          <span class="pf-row__body">
+            <span class="pf-row__title">{{ 'nutrition.myNutrition' | transloco }}</span>
+            <span class="pf-row__sub">{{ ownNutrition() }}</span>
+          </span>
+          <span class="pf-row__end"><pf-icon name="chevron" [size]="18" /></span>
+        </a>
+
         @if ((valueOf(clients)?.items?.length ?? 1) === 0) {
           <div class="pf-card pf-card--hero">
             <h2 class="pf-h2">{{ 'today.inviteTitle' | transloco }}</h2>
@@ -260,7 +269,8 @@ interface Row {
     .past .dot {
       background: var(--pf-muted);
     }
-    .invite {
+    .invite,
+    .own {
       background: var(--pf-surface);
     }
   `,
@@ -281,6 +291,20 @@ export default class CoachTodayPage {
   protected readonly sessions = resource({
     params: () => ({ from: todayStr(), to: todayStr() }),
     loader: ({ params }) => this.api.sessions.list(params),
+  });
+  /** Trenerova sopstvena ishrana danas (kratak pregled; detalj na /my-nutrition). */
+  protected readonly ownDay = resource({
+    params: () => ({ date: todayStr() }),
+    loader: ({ params }) => this.api.nutrition.day(params),
+  });
+  protected readonly ownNutrition = computed(() => {
+    const d = valueOf(this.ownDay);
+    if (!d) return this.t.translate('nutrition.myNutritionSub');
+    const kcal = Math.round(d.totals.kcal);
+    return this.t.translate('today.ownNutrition', {
+      kcal: d.goal ? `${kcal} / ${d.goal.kcal}` : kcal,
+      water: d.waterMl,
+    });
   });
 
   private lang() {
@@ -387,6 +411,7 @@ export default class CoachTodayPage {
     this.requests.reload();
     this.sessions.reload();
     this.attention.reload();
+    this.ownDay.reload();
   }
 
   async refresh(e: RefresherCustomEvent) {

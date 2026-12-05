@@ -249,7 +249,7 @@ export const NutritionDay = z.object({
   meals: z.array(PlanMeal.extend({ loggedOptionKey: z.string().nullable() })),
   entries: z.array(FoodLogEntry),
   hasTraining: z.boolean(),
-  /** Klijent sme da menja dnevnik (trener samo gleda). */
+  /** Vlasnik dana sme da menja dnevnik (klijent, ili trener svoj); trener dan klijenta samo gleda. */
   editable: z.boolean(),
   /** Jutarnji podsetnik klijenta (HH:mm) ili null. */
   reminderTime: z.string().nullable(),

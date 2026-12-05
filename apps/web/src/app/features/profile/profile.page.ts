@@ -71,6 +71,16 @@ import { Icon } from '../../ui/icon';
                 <span class="pf-row__end"><pf-icon name="chevron" [size]="18" /></span>
               </a>
             </li>
+            <li>
+              <a class="pf-row" routerLink="/my-nutrition">
+                <span class="pf-row__icon"><pf-icon name="nutrition" [stroke]="1.75" /></span>
+                <span class="pf-row__body">
+                  <span class="pf-row__title">{{ 'nutrition.myNutrition' | transloco }}</span>
+                  <span class="pf-row__sub">{{ 'nutrition.myNutritionSub' | transloco }}</span>
+                </span>
+                <span class="pf-row__end"><pf-icon name="chevron" [size]="18" /></span>
+              </a>
+            </li>
           }
           @if (auth.isAdmin()) {
             <li>

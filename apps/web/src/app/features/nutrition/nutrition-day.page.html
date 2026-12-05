@@ -1,16 +1,18 @@
-@if (coachMode()) {
+@if (subpage()) {
   <ion-header class="ion-no-border">
     <ion-toolbar>
-      <ion-buttons slot="start"><ion-back-button defaultHref="/t/clients" text="" /></ion-buttons>
-      <ion-title>{{ 'nutrition.readOnly' | transloco }}</ion-title>
+      <ion-buttons slot="start"
+        ><ion-back-button [defaultHref]="coachMode() ? '/t/clients' : '/t/today'" text=""
+      /></ion-buttons>
+      <ion-title>{{ (coachMode() ? 'nutrition.readOnly' : 'nutrition.myNutrition') | transloco }}</ion-title>
     </ion-toolbar>
   </ion-header>
 }
 <ion-content>
   <ion-refresher slot="fixed" (ionRefresh)="refresh($event)"><ion-refresher-content /></ion-refresher>
-  <div class="pf-page" [class.pf-page--tab]="!coachMode()">
+  <div class="pf-page" [class.pf-page--tab]="!subpage()">
     <div class="pf-between">
-      @if (!coachMode()) {
+      @if (!subpage()) {
         <h1 class="pf-h1">{{ 'tabs.nutrition' | transloco }}</h1>
       }
       <span class="day-nav">
@@ -148,7 +150,7 @@
             </article>
           }
         </section>
-      } @else if (x.editable) {
+      } @else if (x.editable && !coachSelf()) {
         <pf-empty-state
           icon="nutrition"
           [title]="'nutrition.noPlanTitle' | transloco"
@@ -199,14 +201,16 @@
       </section>
 
       @if (x.editable) {
-        <button type="button" class="pf-row reminder" (click)="setReminder()">
-          <span class="pf-row__icon"><pf-icon name="bell" [stroke]="1.75" /></span>
-          <span class="pf-row__body">
-            <span class="pf-row__title">{{ 'nutrition.reminder' | transloco }}</span>
-            <span class="pf-row__sub">{{ x.reminderTime ?? ('nutrition.reminderOff' | transloco) }}</span>
-          </span>
-          <span class="pf-row__end"><pf-icon name="chevron" [size]="18" /></span>
-        </button>
+        @if (!coachSelf()) {
+          <button type="button" class="pf-row reminder" (click)="setReminder()">
+            <span class="pf-row__icon"><pf-icon name="bell" [stroke]="1.75" /></span>
+            <span class="pf-row__body">
+              <span class="pf-row__title">{{ 'nutrition.reminder' | transloco }}</span>
+              <span class="pf-row__sub">{{ x.reminderTime ?? ('nutrition.reminderOff' | transloco) }}</span>
+            </span>
+            <span class="pf-row__end"><pf-icon name="chevron" [size]="18" /></span>
+          </button>
+        }
         <a class="pf-row reminder" routerLink="/foods">
           <span class="pf-row__icon"><pf-icon name="nutrition" [stroke]="1.75" /></span>
           <span class="pf-row__body">

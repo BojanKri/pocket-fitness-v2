@@ -355,6 +355,7 @@
     "checkinMany": "To fill in: {{n}}",
     "nutrition": "Nutrition today",
     "openNutrition": "Open",
+    "ownNutrition": "{{kcal}} kcal · water {{water}} ml",
     "planVariant": "Plan for today: {{name}}",
     "logMeal": "Log meal: {{name}}",
     "unlogMeal": "Undo meal: {{name}}",
@@ -876,6 +877,8 @@
     "newFood": "New food",
     "pickFood": "Choose a food",
     "readOnly": "Client's food log",
+    "myNutrition": "My nutrition",
+    "myNutritionSub": "Food log, water and my target",
     "previous": "Previous day",
     "next": "Next day"
   },

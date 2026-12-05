@@ -355,6 +355,7 @@
     "checkinMany": "Za popunjavanje: {{n}}",
     "nutrition": "Ishrana danas",
     "openNutrition": "Otvori",
+    "ownNutrition": "{{kcal}} kcal · voda {{water}} ml",
     "planVariant": "Plan za danas: {{name}}",
     "logMeal": "Unesi obrok: {{name}}",
     "unlogMeal": "Poništi unos: {{name}}",
@@ -876,6 +877,8 @@
     "newFood": "Nova namirnica",
     "pickFood": "Izaberi namirnicu",
     "readOnly": "Pregled dnevnika klijenta",
+    "myNutrition": "Moja ishrana",
+    "myNutritionSub": "Dnevnik, voda i moj cilj",
     "previous": "Prethodni dan",
     "next": "Sledeći dan"
   },

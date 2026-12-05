@@ -67,6 +67,10 @@ export default class NutritionDayPage {
   /** Trener: /clients/:id/nutrition. */
   readonly id = input<string>();
   protected readonly coachMode = computed(() => !!this.id());
+  /** Trener vodi svoju ishranu: /my-nutrition (bez plana i podsetnika). */
+  protected readonly coachSelf = computed(() => !this.id() && this.auth.isCoach());
+  /** Podstranica sa zaglavljem (nije tab). */
+  protected readonly subpage = computed(() => this.coachMode() || this.coachSelf());
 
   protected readonly date = signal(todayStr());
   protected readonly variant = signal<string | null>(null);

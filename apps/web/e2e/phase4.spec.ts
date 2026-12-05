@@ -135,3 +135,52 @@ test('trener sastavlja plan ishrane (varijanta, obrok, namirnica) i briše ga', 
   await c.waitForURL(/\/meal-plans$/);
   await expect(active(c).getByText(name)).toHaveCount(0);
 });
+
+test('trener vodi svoju ishranu: Danas → Moja ishrana → namirnica, voda, sopstveni cilj', async ({
+  browser,
+}, info) => {
+  test.setTimeout(90_000);
+  const width = info.project.name.includes('360') ? 360 : 390;
+  const daysBack = width === 360 ? 6 : 7;
+
+  const c = await newPage(browser, width);
+  await login(c, 'marko@pocket.local');
+  await c.goto('/t/today');
+  await active(c)
+    .getByRole('link', { name: /Moja ishrana/ })
+    .click();
+  await c.waitForURL(/\/my-nutrition$/);
+  await expect(active(c).getByText('Moja ishrana')).toBeVisible();
+  // Trener nema plan ni podsetnik – samo dnevnik.
+  await expect(active(c).getByText('Plan za danas')).toHaveCount(0);
+  await expect(active(c).getByText('Jutarnji podsetnik')).toHaveCount(0);
+
+  // Sopstveni cilj važi od danas → prsten pokazuje "/ kcal". (Oba projekta dele Marka, pa 2700 ili 2750.)
+  const kcal = width === 360 ? '2700' : '2750';
+  await active(c).getByRole('button', { name: 'Postavi cilj' }).click();
+  const inputs = c.locator('ion-alert input');
+  for (const [i, v] of [kcal, '180', '300', '80'].entries()) await inputs.nth(i).fill(v);
+  await c.locator('ion-alert').getByRole('button', { name: 'Sačuvaj' }).click();
+  await expect(active(c).locator('.ring__unit')).toContainText(/\/ 27(00|50)/);
+
+  await goBack(c, daysBack);
+  const before = await ringValue(c);
+
+  // Ručni unos: Ručak → "Jaje (celo)" → porcija "1 jaje".
+  await active(c).getByRole('button', { name: 'Dodaj namirnicu' }).click();
+  const modal = c.locator('ion-modal').last();
+  await modal.getByRole('button', { name: 'Ručak', exact: true }).click();
+  await modal.locator('input[type=search]').fill('jaje');
+  await modal.getByRole('button', { name: /Jaje \(celo\)/ }).click();
+  await modal.getByRole('button', { name: '1 jaje' }).click();
+  await modal.getByRole('button', { name: 'Dodaj', exact: true }).click();
+  await expect(c.getByText('Dodato u dnevnik')).toBeVisible();
+  await expect(active(c).locator('.group').filter({ hasText: 'Ručak' })).toContainText('Jaje (celo)');
+  await expect.poll(() => ringValue(c)).toBeGreaterThan(before);
+
+  // Voda +250 ml.
+  const water = active(c).locator('.water strong');
+  const ml = parseInt(await water.innerText(), 10);
+  await active(c).getByRole('button', { name: '+250 ml' }).click();
+  await expect(water).toHaveText(`${ml + 250} ml`);
+});

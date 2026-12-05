@@ -117,20 +117,23 @@ export async function buildDay(
   };
 }
 
-/** /api/nutrition – dan ishrane klijenta, dnevnik, voda, ciljevi, podsetnik. */
+/** /api/nutrition – dan ishrane (klijent, ili trener za sebe), dnevnik, voda, ciljevi, podsetnik. */
 export const nutritionRoutes: FastifyPluginAsyncZod = async (app) => {
   const tags = ['nutrition'];
   app.addHook('onRequest', app.authenticate);
 
-  /** Klijent vidi svoj dan; trener dan svog (i bivšeg) klijenta, samo za čitanje. */
+  /**
+   * Čiji dan: bez `clientId` sopstveni (klijent, ali i trener koji vodi svoju ishranu);
+   * trener sa `clientId` – dan svog (i bivšeg) klijenta, samo za čitanje.
+   * Dnevnik, vodu i sopstveni cilj svako menja samo sebi.
+   */
   const clientFor = async (userId: string, role: string, clientId?: string) => {
-    if (role === 'CLIENT') return userId;
-    if (!clientId || !(await canCoachViewClient(app.db, userId, clientId)))
-      throw notFound('Client not found');
+    if (role === 'CLIENT' || !clientId) return userId;
+    if (!(await canCoachViewClient(app.db, userId, clientId))) throw notFound('Client not found');
     return clientId;
   };
   const clientOnly = (role: string) => {
-    if (role !== 'CLIENT') throw forbidden('Only the client edits the food log', 'NOT_A_CLIENT');
+    if (role !== 'CLIENT') throw forbidden('Only clients have a nutrition reminder', 'NOT_A_CLIENT');
   };
   const localeOf = async (id: string) =>
     (await app.db.user.findUniqueOrThrow({ where: { id }, select: { locale: true } })).locale;
@@ -147,7 +150,6 @@ export const nutritionRoutes: FastifyPluginAsyncZod = async (app) => {
 
   app.post('/log', { schema: { tags, body: LogFoodBody, response: { 200: NutritionDay } } }, async (req) => {
     const auth = authOf(req);
-    clientOnly(auth.role);
     const { owners } = await foodOwners(app.db, auth);
     const food = await app.db.food.findFirst({ where: { id: req.body.foodId, ...ownersWhere(owners) } });
     if (!food) throw new AppError(400, 'FOOD_NOT_AVAILABLE', 'Food not available');
@@ -179,8 +181,7 @@ export const nutritionRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (req) => {
-      const { userId, role } = authOf(req);
-      clientOnly(role);
+      const { userId } = authOf(req);
       const b = req.body;
       const plan = await app.db.mealPlan.findFirst({ where: { id: b.planId, clientId: userId } });
       if (!plan) throw notFound('Meal plan not found');
@@ -265,8 +266,7 @@ export const nutritionRoutes: FastifyPluginAsyncZod = async (app) => {
     '/log/copy-day',
     { schema: { tags, summary: '"Kopiraj juče"', body: CopyDayBody, response: { 200: NutritionDay } } },
     async (req) => {
-      const { userId, role } = authOf(req);
-      clientOnly(role);
+      const { userId } = authOf(req);
       const source = await app.db.foodLogEntry.findMany({
         where: { clientId: userId, date: dateToDb(req.body.from) },
       });
@@ -283,8 +283,7 @@ export const nutritionRoutes: FastifyPluginAsyncZod = async (app) => {
   );
 
   app.put('/water', { schema: { tags, body: WaterBody, response: { 200: Ok } } }, async (req) => {
-    const { userId, role } = authOf(req);
-    clientOnly(role);
+    const { userId } = authOf(req);
     const date = dateToDb(req.body.date);
     await app.db.waterLog.upsert({
       where: { clientId_date: { clientId: userId, date } },
@@ -299,7 +298,7 @@ export const nutritionRoutes: FastifyPluginAsyncZod = async (app) => {
     {
       schema: {
         tags,
-        summary: 'Klijent: sopstveni cilj; trener (clientId): cilj trenera (P14)',
+        summary: 'Bez clientId: sopstveni cilj (klijent ili trener); trener sa clientId: cilj trenera (P14)',
         body: GoalBody,
         response: { 200: Ok },
       },
@@ -315,7 +314,8 @@ export const nutritionRoutes: FastifyPluginAsyncZod = async (app) => {
         data: {
           ...g,
           clientId,
-          source: role === 'COACH' ? 'COACH' : 'SELF',
+          // Trener za klijenta → cilj trenera; svako za sebe (i trener) → sopstveni.
+          source: clientId === userId ? 'SELF' : 'COACH',
           validFrom: dateToDb(localDate(new Date(), tz)),
           createdById: userId,
         },
