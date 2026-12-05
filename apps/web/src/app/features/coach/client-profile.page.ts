@@ -280,28 +280,39 @@ const TABS: Tab[] = ['overview', 'training', 'nutrition', 'checkins'];
                 <div class="pf-skeleton" style="height: 96px"></div>
               } @else {
                 @for (a of valueOf(assignments)?.items ?? []; track a.id) {
-                  <a class="pf-card card" [routerLink]="['/checkins', a.id]">
-                    <span class="pf-between">
-                      <span class="pf-h3">{{ a.name }}</span>
-                      <span
-                        class="pf-pill"
-                        [class.pf-pill--ok]="a.status === 'ACTIVE'"
-                        [class.pf-pill--warn]="a.status === 'PAUSED'"
-                        >{{ 'checkins.assignmentStatus.' + a.status | transloco }}</span
+                  <article class="pf-card card">
+                    <a class="card__main" [routerLink]="['/checkins', a.id]">
+                      <span class="pf-between">
+                        <span class="pf-h3">{{ a.name }}</span>
+                        <span
+                          class="pf-pill"
+                          [class.pf-pill--ok]="a.status === 'ACTIVE'"
+                          [class.pf-pill--warn]="a.status === 'PAUSED'"
+                          >{{ 'checkins.assignmentStatus.' + a.status | transloco }}</span
+                        >
+                      </span>
+                      <span class="pf-small pf-muted"
+                        >{{ schedule(a) }}
+                        @if (a.nextDue) {
+                          · {{ 'checkins.next' | transloco: { date: date(a.nextDue) } }}
+                        }
+                      </span>
+                      <span class="pf-small">{{
+                        'checkins.statsLine'
+                          | transloco
+                            : { submitted: a.stats.submitted, missed: a.stats.missed, open: a.stats.open }
+                      }}</span>
+                    </a>
+                    @if (a.stats.submitted > 0) {
+                      <a
+                        class="pf-btn pf-btn--secondary pf-btn--sm card__progress"
+                        [routerLink]="['/checkins', a.id]"
+                        [queryParams]="{ tab: 'progress' }"
                       >
-                    </span>
-                    <span class="pf-small pf-muted"
-                      >{{ schedule(a) }}
-                      @if (a.nextDue) {
-                        · {{ 'checkins.next' | transloco: { date: date(a.nextDue) } }}
-                      }
-                    </span>
-                    <span class="pf-small">{{
-                      'checkins.statsLine'
-                        | transloco
-                          : { submitted: a.stats.submitted, missed: a.stats.missed, open: a.stats.open }
-                    }}</span>
-                  </a>
+                        <pf-icon name="trend" [size]="16" /> {{ 'checkins.progressTab' | transloco }}
+                      </a>
+                    }
+                  </article>
                 } @empty {
                   <pf-empty-state
                     icon="checkin"
@@ -367,9 +378,17 @@ const TABS: Tab[] = ['overview', 'training', 'nutrition', 'checkins'];
       padding: 14px 16px;
     }
     .card {
+      gap: 10px;
+    }
+    .card__main {
+      display: flex;
+      flex-direction: column;
       gap: 6px;
       color: inherit;
       text-decoration: none;
+    }
+    .card__progress {
+      align-self: flex-start;
     }
   `,
 })

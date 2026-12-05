@@ -221,3 +221,42 @@ export function instanceSummary(row: InstanceRow, now = new Date()): CheckinInst
     commentCount: row._count.comments,
   };
 }
+
+// ---------- Napredak ----------
+
+/** Koliko poslednjih rokova ulazi u napredak (svaki dan ≈ 2 godine). */
+export const PROGRESS_LIMIT = 730;
+
+/**
+ * Pitanja za napredak: trenutna (redom), pa uklonjena koja imaju bar jedan odgovor, uz oznaku `removed`.
+ * Opcije su unija po ključu (stare opcije ostaju da bi stari odgovori imali naziv); važi najnoviji naziv.
+ * `snapshots` i `answers` su poređani od najstarijeg ka najnovijem.
+ */
+export function mergeQuestions(
+  current: CheckinQuestion[],
+  snapshots: (CheckinQuestion[] | null)[],
+  answers: (Record<string, CheckinAnswer> | null)[],
+): (CheckinQuestion & { removed: boolean })[] {
+  const answered = new Set<string>();
+  for (const a of answers)
+    for (const [k, v] of Object.entries(a ?? {}))
+      if (v !== null && v !== '' && !(Array.isArray(v) && !v.length)) answered.add(k);
+
+  const out = new Map<string, CheckinQuestion & { removed: boolean }>(
+    current.map((q) => [q.key, { ...q, options: [...q.options], removed: false }]),
+  );
+  // Od najnovijeg ka najstarijem: prvi naziv koji vidimo je najnoviji.
+  for (const snap of [...snapshots].reverse()) {
+    for (const q of snap ?? []) {
+      const known = out.get(q.key);
+      if (!known) {
+        if (answered.has(q.key)) out.set(q.key, { ...q, options: [...q.options], removed: true });
+        continue;
+      }
+      if (known.type !== q.type) continue;
+      for (const o of q.options)
+        if (!known.options.some((k) => k.key === o.key)) known.options.push({ ...o });
+    }
+  }
+  return [...out.values()];
+}

@@ -1010,6 +1010,7 @@
     "noInstances": "No due dates yet",
     "answersTab": "Answers",
     "trendTab": "Trend",
+    "progressTab": "Progress",
     "edit": "Edit questions and schedule",
     "pause": "Pause",
     "resume": "Resume",
@@ -1120,6 +1121,45 @@
       "copyHint": "Editing a template does not change check-ins already assigned.",
       "saved": "Template saved",
       "deleted": "Template deleted"
+    },
+    "progress": {
+      "grain": {
+        "day": "Days",
+        "week": "Weeks",
+        "month": "Months"
+      },
+      "by": {
+        "day": "By day",
+        "week": "By week",
+        "month": "By month"
+      },
+      "hint": {
+        "day": "Tap a date to open the response. Below each value is the change from the previous response.",
+        "week": "Number and scale: weekly average. Choice: times chosen out of responses. Below is the change from the previous week.",
+        "month": "Number and scale: monthly average. Choice: times chosen out of responses. Below is the change from the previous month."
+      },
+      "view": "View",
+      "compare": "Compare",
+      "from": "From",
+      "to": "To",
+      "question": "Question",
+      "diff": "Change",
+      "filled": "Completed",
+      "lateShort": "late",
+      "missedShort": "missed",
+      "removed": "removed question",
+      "compareNeedsTwo": "Comparing needs at least two periods with responses.",
+      "emptyTitle": "No responses yet",
+      "emptyText": "Progress appears once the client sends their first responses.",
+      "pdf": "PDF",
+      "pdfBusy": "Creating PDF…",
+      "pdfReady": "PDF downloaded",
+      "pdfTitle": "PROGRESS · CHECK-IN",
+      "fileName": "progress",
+      "coach": "Coach",
+      "comments": "Client comments",
+      "notes": "Coach’s private notes",
+      "generated": "generated {{date}}"
     }
   },
   "clientProfile": {

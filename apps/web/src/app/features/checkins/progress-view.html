@@ -1,0 +1,155 @@
+@if (data.isLoading() && !p()) {
+  <div class="pf-skeleton" style="height: 180px"></div>
+  <div class="pf-skeleton" style="height: 240px"></div>
+} @else if (table(); as tb) {
+  @if (!tb.periods.length) {
+    <pf-empty-state
+      icon="trend"
+      [title]="'checkins.progress.emptyTitle' | transloco"
+      [text]="'checkins.progress.emptyText' | transloco"
+    />
+  } @else {
+    <pf-segmented
+      [options]="grainOptions()"
+      [value]="grain()"
+      (valueChange)="setGrain($event)"
+      [label]="'checkins.progress.view' | transloco"
+    />
+
+    <!-- Poređenje dva perioda -->
+    <section class="pf-card cmp" aria-labelledby="cmp-h">
+      <h2 class="pf-eyebrow" id="cmp-h">{{ 'checkins.progress.compare' | transloco }}</h2>
+      @if (cmp(); as c) {
+        <div class="cmp__pick">
+          <label class="pf-field">
+            <span class="pf-field__label">{{ 'checkins.progress.from' | transloco }}</span>
+            <select class="pf-select" [value]="from()" (change)="pick('from', $event)">
+              @for (p of choices(); track p.key) {
+                <option [value]="p.key" [selected]="p.key === from()">{{ label(p) }}</option>
+              }
+            </select>
+          </label>
+          <label class="pf-field">
+            <span class="pf-field__label">{{ 'checkins.progress.to' | transloco }}</span>
+            <select class="pf-select" [value]="to()" (change)="pick('to', $event)">
+              @for (p of choices(); track p.key) {
+                <option [value]="p.key" [selected]="p.key === to()">{{ label(p) }}</option>
+              }
+            </select>
+          </label>
+        </div>
+        <table class="cmp__tbl">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'checkins.progress.question' | transloco }}</th>
+              <th scope="col">{{ label(c.from) }}</th>
+              <th scope="col">{{ label(c.to) }}</th>
+              <th scope="col" class="num">{{ 'checkins.progress.diff' | transloco }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of c.rows; track r.q.key) {
+              <tr>
+                <th scope="row">
+                  {{ r.q.label }}
+                  @if (r.q.unit) {
+                    <span class="pf-muted">({{ r.q.unit }})</span>
+                  }
+                </th>
+                <td>{{ text(r.from, 2) }}</td>
+                <td>{{ text(r.to, 2) }}</td>
+                <td class="num diff">{{ diff(r.diff) }}</td>
+              </tr>
+            }
+            <tr class="fill">
+              <th scope="row">{{ 'checkins.progress.filled' | transloco }}</th>
+              <td>{{ fill(c.from) }}</td>
+              <td>{{ fill(c.to) }}</td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+      } @else {
+        <p class="pf-small pf-muted">{{ 'checkins.progress.compareNeedsTwo' | transloco }}</p>
+      }
+    </section>
+
+    <!-- Tabela -->
+    <section class="pf-stack pf-stack--sm" aria-labelledby="grid-h">
+      <div class="pf-between">
+        <h2 class="pf-eyebrow" id="grid-h">{{ 'checkins.progress.by.' + grain() | transloco }}</h2>
+        <button type="button" class="pf-btn pf-btn--ghost pf-btn--sm" (click)="pdf()" [disabled]="busy()">
+          <pf-icon name="download" [size]="16" />
+          {{ (busy() ? 'checkins.progress.pdfBusy' : 'checkins.progress.pdf') | transloco }}
+        </button>
+      </div>
+      <div
+        class="scroll"
+        role="region"
+        tabindex="0"
+        [attr.aria-label]="'checkins.progress.by.' + grain() | transloco"
+      >
+        <table class="grid">
+          <thead>
+            <tr>
+              <th scope="col" class="q">{{ 'checkins.progress.question' | transloco }}</th>
+              @for (p of tb.periods; track p.key) {
+                <th scope="col">
+                  @if (grain() === 'day' && p.entries[0]!.status === 'SUBMITTED') {
+                    <a class="pf-link" [routerLink]="['/checkins/responses', p.entries[0]!.instanceId]">{{
+                      label(p)
+                    }}</a>
+                  } @else {
+                    {{ label(p) }}
+                  }
+                </th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of tb.rows; track r.q.key) {
+              <tr>
+                <th scope="row" class="q">
+                  {{ r.q.label }}
+                  @if (r.q.unit) {
+                    <span class="pf-muted">({{ r.q.unit }})</span>
+                  }
+                  @if (r.q.removed) {
+                    <span class="removed">{{ 'checkins.progress.removed' | transloco }}</span>
+                  }
+                </th>
+                @for (c of r.cells; track $index) {
+                  <td
+                    [class.empty]="c.kind === 'empty'"
+                    [class.scale]="level(c, r.q.type) > 0"
+                    [style.--lvl]="level(c, r.q.type) + '%'"
+                    [attr.title]="c.kind === 'text' || c.kind === 'choice' ? text(c, 10) : null"
+                  >
+                    <span class="v">{{ text(c) }}</span>
+                    @if (delta(c); as d) {
+                      <span class="d">{{ d }}</span>
+                    }
+                  </td>
+                }
+              </tr>
+            }
+            <tr class="fill">
+              <th scope="row" class="q">{{ 'checkins.progress.filled' | transloco }}</th>
+              @for (p of tb.periods; track p.key) {
+                <td>
+                  @if (grain() === 'day') {
+                    @let s = dayFill(p);
+                    <span class="pf-pill" [class]="s.cls">{{ s.key | transloco }}</span>
+                  } @else {
+                    {{ fill(p) }}
+                  }
+                </td>
+              }
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="pf-small pf-muted">{{ 'checkins.progress.hint.' + grain() | transloco }}</p>
+    </section>
+  }
+}

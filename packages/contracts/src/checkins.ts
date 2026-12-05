@@ -205,6 +205,25 @@ export const MyCheckins = z.object({
 });
 export type MyCheckins = z.infer<typeof MyCheckins>;
 
+/**
+ * Napredak: svi rokovi do danas (sa statusom) i odgovori, za tabelu i poređenje perioda.
+ * Pitanja: trenutna (redom), pa uklonjena koja imaju odgovore (`removed`); opcije su unija po ključu.
+ */
+export const CheckinProgress = z.object({
+  questions: z.array(CheckinQuestion.extend({ removed: z.boolean() })),
+  /** Rastuće po datumu. */
+  entries: z.array(
+    z.object({
+      instanceId: z.uuid(),
+      date: DateOnly,
+      status: CheckinStatus,
+      late: z.boolean(),
+      answers: z.record(z.string(), CheckinAnswer).nullable(),
+    }),
+  ),
+});
+export type CheckinProgress = z.infer<typeof CheckinProgress>;
+
 /** Trend: skala i broj, po ključu pitanja. */
 export const CheckinTrend = z.object({
   series: z.array(

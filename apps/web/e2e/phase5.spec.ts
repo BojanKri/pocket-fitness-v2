@@ -146,7 +146,12 @@ test('trend sa istorijom: grafik, krstić i prikaz kao tabela', async ({ browser
   await active(c).getByText('Mina Marković').click();
   await c.waitForURL(/\/clients\/[0-9a-f-]{36}(\?.*)?$/);
   await active(c).getByRole('radio', { name: 'Check-in' }).click();
-  await active(c).locator('a.card').filter({ hasText: 'Dnevni check-in' }).first().click();
+  await active(c)
+    .locator('.card')
+    .filter({ hasText: 'Dnevni check-in' })
+    .first()
+    .locator('a.card__main')
+    .click();
   await active(c).getByRole('radio', { name: 'Trend' }).click();
   const chart = active(c).locator('pf-trend-chart').filter({ hasText: 'Jutarnja težina' });
   const svg = chart.locator('svg');
@@ -156,4 +161,57 @@ test('trend sa istorijom: grafik, krstić i prikaz kao tabela', async ({ browser
   await expect(chart.locator('.tip')).toBeVisible();
   await chart.getByRole('button', { name: 'Prikaži kao tabelu' }).click();
   await expect(chart.locator('table tbody tr')).not.toHaveCount(0);
+});
+
+test('napredak: profil klijenta → Napredak, dani/nedelje, poređenje i PDF', async ({ browser }, info) => {
+  test.setTimeout(90_000);
+  const width = info.project.name.includes('360') ? 360 : 390;
+  const c = await newPage(browser, width);
+  // Bez deljenja (telefon bi ponudio share sheet) – PDF se preuzima.
+  await c.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, 'canShare', { value: undefined, configurable: true });
+  });
+  await login(c, 'marko@pocket.local');
+  await c.goto('/t/clients');
+  await active(c).getByText('Mina Marković').click();
+  await c.waitForURL(/\/clients\/[0-9a-f-]{36}(\?.*)?$/);
+  await active(c).getByRole('radio', { name: 'Check-in' }).click();
+  await active(c)
+    .locator('.card')
+    .filter({ hasText: 'Dnevni check-in' })
+    .first()
+    .getByRole('link', { name: 'Napredak' })
+    .click();
+  await c.waitForURL(/\/checkins\/[0-9a-f-]{36}\?tab=progress$/);
+  const page = active(c);
+  await expect(page.getByRole('radio', { name: 'Napredak' })).toHaveAttribute('aria-checked', 'true');
+
+  // Dnevni upitnik → podrazumevano po danima; propušten dan je označen.
+  await expect(page.getByRole('radio', { name: 'Dani' })).toHaveAttribute('aria-checked', 'true');
+  const grid = page.locator('table.grid');
+  await expect(grid.getByRole('rowheader', { name: /Jutarnja težina/ })).toBeVisible();
+  await expect(grid.locator('tr.fill')).toContainText('Propušteno');
+
+  // Poređenje od početka do sada: težina ima razliku.
+  const cmp = page.locator('.cmp');
+  await expect(cmp.getByRole('columnheader', { name: 'Razlika' })).toBeVisible();
+  await expect(cmp.locator('tr').filter({ hasText: 'Jutarnja težina' }).locator('td.diff')).toHaveText(
+    /^([−+]\d+(,\d)?|0)$/,
+  );
+
+  // Po nedeljama: kolone su nedelje (pon–ned), popunjenost "x/y".
+  await page.getByRole('radio', { name: 'Nedelje' }).click();
+  await expect(grid.locator('thead th').nth(1)).toHaveText(/^\s*\d{1,2}\.\d{1,2}\.–\d{1,2}\.\d{1,2}\.\s*$/);
+  await expect(grid.locator('tr.fill td').first()).toContainText('/');
+
+  // PDF se preuzima.
+  const download = c.waitForEvent('download');
+  await page.getByRole('button', { name: 'PDF' }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/^napredak-mina-markovic-dnevni-check-in-\d{4}-\d{2}-\d{2}\.pdf$/);
+  const path = await file.path();
+  const { readFileSync } = await import('node:fs');
+  const bytes = readFileSync(path);
+  expect(bytes.subarray(0, 5).toString()).toBe('%PDF-');
+  expect(bytes.length).toBeGreaterThan(20_000);
 });

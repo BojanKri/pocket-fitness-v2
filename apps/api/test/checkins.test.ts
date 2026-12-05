@@ -3,6 +3,7 @@ import type {
   CheckinAssignment,
   CheckinAssignmentDetail,
   CheckinInstance,
+  CheckinProgress,
   CheckinTrend,
   CreateCheckinAssignmentBody,
   MyCheckins,
@@ -191,6 +192,57 @@ describe('dodela i popunjavanje (P15)', () => {
       (await call('GET', `/api/checkins/assignments/${a.id}`, mina)).json() as CheckinAssignmentDetail
     ).assignment.stats;
     expect(stats).toEqual({ submitted: 1, late: 1, missed: 2, open: 2 });
+  });
+
+  it('napredak: svi rokovi do danas sa statusom; uklonjeno pitanje sa odgovorima ostaje; samo trener', async () => {
+    const { coach, mina, assign } = await setup();
+    const a = await assign();
+    await backdate(a.id, 4);
+    const m = await my(mina);
+    const [late, , todays] = m.open; // -2, -1, danas
+    const note = a.questions[4]!;
+    await call('PUT', `/api/checkins/instances/${late!.id}/answers`, mina, {
+      answers: { ...answersFor(a, 5, 72), [note.key]: 'Umorna' },
+    });
+    await call('PUT', `/api/checkins/instances/${todays!.id}/answers`, mina, {
+      answers: answersFor(a, 8, 71),
+    });
+
+    // Trener ukloni "Bolovi" (bez odgovora) i "Napomena" (ima odgovor) i preimenuje opciju sna.
+    const [e, w, sleep] = a.questions;
+    const questions = [
+      e!,
+      w!,
+      { ...sleep!, options: [sleep!.options[0]!, { ...sleep!.options[1]!, label: 'Odličan' }] },
+    ];
+    expect((await call('PATCH', `/api/checkins/assignments/${a.id}`, coach, { questions })).statusCode).toBe(
+      200,
+    );
+
+    const r = await call('GET', `/api/checkins/assignments/${a.id}/progress`, coach);
+    expect(r.statusCode, r.body).toBe(200);
+    const p = r.json() as CheckinProgress;
+    expect(p.questions.map((q) => [q.label, q.removed])).toEqual([
+      ['Energija', false],
+      ['Težina', false],
+      ['San', false],
+      ['Napomena', true],
+    ]);
+    expect(p.questions[2]!.options.map((o) => o.label)).toEqual(['Loš', 'Odličan']);
+    expect(p.entries.map((x) => [x.date, x.status, x.late])).toEqual([
+      [addDaysToDate(today(), -4), 'MISSED', false],
+      [addDaysToDate(today(), -3), 'MISSED', false],
+      [addDaysToDate(today(), -2), 'SUBMITTED', true],
+      [addDaysToDate(today(), -1), 'LATE', false],
+      [today(), 'SUBMITTED', false],
+    ]);
+    expect(p.entries[2]!.answers).toMatchObject({ [e!.key]: 5, [w!.key]: 72, [note.key]: 'Umorna' });
+    expect(p.entries[1]!.answers).toBeNull();
+
+    // Klijent i drugi trener ne vide.
+    expect((await call('GET', `/api/checkins/assignments/${a.id}/progress`, mina)).statusCode).toBe(403);
+    const other = await makeApprovedCoach(ctx, 'Drugi');
+    expect((await call('GET', `/api/checkins/assignments/${a.id}/progress`, other)).statusCode).toBe(404);
   });
 
   it('na N dana: rokovi od početka; neispravan raspored je 400', async () => {

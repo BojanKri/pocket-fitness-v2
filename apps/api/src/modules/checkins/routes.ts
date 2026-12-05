@@ -7,6 +7,7 @@ import {
   CheckinAssignmentList,
   CheckinAssignmentQuery,
   CheckinInstance,
+  CheckinProgress,
   CheckinTemplate,
   CheckinTemplateList,
   CheckinTrend,
@@ -29,7 +30,7 @@ import { addDaysToDate, dateToDb, dbToDate, localDate } from '../../lib/tz.js';
 import { authOf, requireApprovedCoach, requireClient } from '../../plugins/auth.js';
 import { canCoachManageClient, canCoachViewClient } from '../coaching/policy.js';
 import { notify } from '../notifications/service.js';
-import { answerUntil, canAnswer, isLate } from './rules.js';
+import { answerUntil, canAnswer, instanceStatus, isLate } from './rules.js';
 import {
   assignmentDto,
   assignmentInclude,
@@ -37,6 +38,8 @@ import {
   ensureInstances,
   instanceInclude,
   instanceSummary,
+  mergeQuestions,
+  PROGRESS_LIMIT,
   normalizeQuestions,
   validateAnswers,
   type AssignmentRow,
@@ -364,6 +367,49 @@ export const checkinRoutes: FastifyPluginAsyncZod = async (app) => {
             return typeof v === 'number' ? [{ date: dbToDate(i.dueDate), value: v, instanceId: i.id }] : [];
           }),
         })),
+      };
+    },
+  );
+
+  app.get(
+    '/assignments/:id/progress',
+    {
+      schema: {
+        tags,
+        summary: 'Napredak (trener): svi rokovi do danas sa statusom i odgovorima – tabela, poređenje, PDF',
+        params: IdParams,
+        response: { 200: CheckinProgress },
+      },
+    },
+    async (req) => {
+      const { userId } = authOf(req);
+      await ensureInstances(app.db, { id: req.params.id });
+      const row = await loadAssignment(userId, req.params.id);
+      if (row.coachId !== userId) throw forbidden('Only the coach sees the progress view');
+      const today = localDate(new Date(), row.client.timezone);
+      const rows = await app.db.checkinInstance.findMany({
+        where: { assignmentId: row.id, dueDate: { lte: dateToDb(today) } },
+        orderBy: { dueDate: 'desc' },
+        select: { id: true, dueDate: true, answers: true, questions: true, submittedAt: true, late: true },
+        take: PROGRESS_LIMIT,
+      });
+      rows.reverse();
+      return {
+        questions: mergeQuestions(
+          row.questions as unknown as CheckinQuestion[],
+          rows.map((r) => r.questions as unknown as CheckinQuestion[] | null),
+          rows.map((r) => r.answers as Record<string, CheckinAnswer> | null),
+        ),
+        entries: rows.map((r) => {
+          const date = dbToDate(r.dueDate);
+          return {
+            instanceId: r.id,
+            date,
+            status: instanceStatus({ dueDate: date, submitted: !!r.submittedAt }, today),
+            late: r.late,
+            answers: r.submittedAt ? (r.answers as Record<string, CheckinAnswer> | null) : null,
+          };
+        }),
       };
     },
   );

@@ -1010,6 +1010,7 @@
     "noInstances": "Još nema rokova",
     "answersTab": "Odgovori",
     "trendTab": "Trend",
+    "progressTab": "Napredak",
     "edit": "Izmeni pitanja i raspored",
     "pause": "Pauziraj",
     "resume": "Nastavi",
@@ -1120,6 +1121,45 @@
       "copyHint": "Izmena šablona ne menja već dodeljene check-in-e.",
       "saved": "Šablon je sačuvan",
       "deleted": "Šablon je obrisan"
+    },
+    "progress": {
+      "grain": {
+        "day": "Dani",
+        "week": "Nedelje",
+        "month": "Meseci"
+      },
+      "by": {
+        "day": "Po danima",
+        "week": "Po nedeljama",
+        "month": "Po mesecima"
+      },
+      "hint": {
+        "day": "Dodir na datum otvara odgovor. Ispod vrednosti je promena u odnosu na prethodni odgovor.",
+        "week": "Broj i skala: prosek nedelje. Izbor: koliko puta je izabran od broja odgovora. Ispod je promena prema prethodnoj nedelji.",
+        "month": "Broj i skala: prosek meseca. Izbor: koliko puta je izabran od broja odgovora. Ispod je promena prema prethodnom mesecu."
+      },
+      "view": "Prikaz",
+      "compare": "Poređenje",
+      "from": "Od",
+      "to": "Do",
+      "question": "Pitanje",
+      "diff": "Razlika",
+      "filled": "Popunjeno",
+      "lateShort": "kasni",
+      "missedShort": "prop.",
+      "removed": "uklonjeno pitanje",
+      "compareNeedsTwo": "Za poređenje su potrebna bar dva perioda sa odgovorima.",
+      "emptyTitle": "Još nema odgovora",
+      "emptyText": "Napredak se prikazuje kad klijent pošalje prve odgovore.",
+      "pdf": "PDF",
+      "pdfBusy": "Pravim PDF…",
+      "pdfReady": "PDF je preuzet",
+      "pdfTitle": "NAPREDAK · CHECK-IN",
+      "fileName": "napredak",
+      "coach": "Trener",
+      "comments": "Komentari klijenta",
+      "notes": "Privatne napomene trenera",
+      "generated": "generisano {{date}}"
     }
   },
   "clientProfile": {

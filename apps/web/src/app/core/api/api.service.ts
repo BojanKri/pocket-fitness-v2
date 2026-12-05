@@ -11,6 +11,7 @@ import type {
   CheckinInstance,
   CheckinTemplate,
   CheckinTemplateList,
+  CheckinProgress,
   CheckinTrend,
   CreateCheckinAssignmentBody,
   MyCheckins,
@@ -298,6 +299,8 @@ export class CheckinsApi {
   transition = (id: string, action: 'pause' | 'resume' | 'end') =>
     this.p(this.http.post<CheckinAssignment>(`/api/checkins/assignments/${id}/${action}`, {}));
   trend = (id: string) => this.p(this.http.get<CheckinTrend>(`/api/checkins/assignments/${id}/trend`));
+  progress = (id: string) =>
+    this.p(this.http.get<CheckinProgress>(`/api/checkins/assignments/${id}/progress`));
 
   my = () => this.p(this.http.get<MyCheckins>('/api/checkins/my'));
   reminder = (time: string | null) => this.p(this.http.put<Ok>('/api/checkins/reminder', { time }));

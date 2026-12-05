@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, resource, signal } from '@angular/core';
+import { Component, computed, inject, input, resource, signal, viewChild } from '@angular/core';
 import { valueOf } from '../../ui/resource';
 import { Router, RouterLink } from '@angular/router';
 import { ActionSheetController, AlertController } from '@ionic/angular';
@@ -12,13 +12,17 @@ import { Icon } from '../../ui/icon';
 import { PAGE } from '../../ui/ionic';
 import { Segmented } from '../../ui/segmented';
 import { STATUS_CLASS, scheduleLabel, shortDate, statusKey } from './checkin-utils';
+import { ProgressView } from './progress-view';
 import { TrendChart } from './trend-chart';
 
-type Tab = 'answers' | 'trend';
+type Tab = 'answers' | 'progress' | 'trend';
 
-/** Dodela check-in-a: raspored, statistika, odgovori po danima, trend (skala/broj), radnje trenera. */
+/**
+ * Dodela check-in-a: raspored, statistika, odgovori po danima, napredak (trener: tabela, poređenje, PDF),
+ * trend (skala/broj), radnje trenera.
+ */
 @Component({
-  imports: [...PAGE, RouterLink, EmptyState, Icon, Segmented, TrendChart, TranslocoPipe],
+  imports: [...PAGE, RouterLink, EmptyState, Icon, Segmented, TrendChart, ProgressView, TranslocoPipe],
   template: `
     <ion-header class="ion-no-border">
       <ion-toolbar>
@@ -87,7 +91,7 @@ type Tab = 'answers' | 'trend';
             </div>
           </section>
 
-          <pf-segmented [options]="tabs()" [value]="tab()" (valueChange)="tab.set($event)" />
+          <pf-segmented [options]="tabs()" [value]="tab()" (valueChange)="chosenTab.set($event)" />
 
           @if (tab() === 'answers') {
             @if (!d.instances.length) {
@@ -117,6 +121,8 @@ type Tab = 'answers' | 'trend';
                 }
               </ul>
             }
+          } @else if (tab() === 'progress') {
+            <pf-progress-view [assignment]="a" />
           } @else {
             @if (trend.isLoading() && !valueOf(trend)) {
               <div class="pf-skeleton" style="height: 220px"></div>
@@ -175,7 +181,17 @@ export default class CheckinAssignmentPage {
   protected readonly auth = inject(AuthService);
 
   readonly id = input.required<string>();
-  protected readonly tab = signal<Tab>('answers');
+  /** ?tab=progress|trend (deep link, npr. iz profila klijenta). */
+  readonly tabParam = input<string>(undefined, { alias: 'tab' });
+  protected readonly chosenTab = signal<Tab | null>(null);
+  protected readonly tab = computed<Tab>(() => {
+    const t = this.chosenTab() ?? this.tabParam();
+    if (t === 'trend') return 'trend';
+    // Napredak vidi samo trener.
+    if (t === 'progress' && this.isCoach()) return 'progress';
+    return 'answers';
+  });
+  private readonly progressView = viewChild(ProgressView);
   protected readonly data = resource({
     params: () => this.id(),
     loader: ({ params }) => this.api.checkins.assignment(params),
@@ -189,6 +205,9 @@ export default class CheckinAssignmentPage {
   );
   protected readonly tabs = computed(() => [
     { value: 'answers' as Tab, label: this.t.translate('checkins.answersTab') },
+    ...(this.isCoach()
+      ? [{ value: 'progress' as Tab, label: this.t.translate('checkins.progressTab') }]
+      : []),
     { value: 'trend' as Tab, label: this.t.translate('checkins.trendTab') },
   ]);
   protected readonly statusKey = statusKey;
@@ -208,6 +227,7 @@ export default class CheckinAssignmentPage {
   ionViewWillEnter() {
     if (valueOf(this.data)) this.data.reload();
     if (valueOf(this.trend)) this.trend.reload();
+    this.progressView()?.reload();
   }
 
   async actions() {

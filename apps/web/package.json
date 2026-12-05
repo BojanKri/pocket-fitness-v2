@@ -3,8 +3,8 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "dev": "ng serve --port 4200 --proxy-config proxy.conf.json",
-    "build": "ng build",
+    "dev": "node scripts/vendor.mjs && ng serve --port 4200 --proxy-config proxy.conf.json",
+    "build": "node scripts/vendor.mjs && ng build",
     "test": "ng test --watch=false",
     "typecheck": "tsc -p tsconfig.app.json --noEmit"
   },
@@ -22,6 +22,7 @@
     "@jsverse/transloco": "^8.4.0",
     "ionicons": "^8.1.1",
     "lucide": "^1.85.0",
+    "pdfmake": "^0.3.16",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

@@ -1,0 +1,118 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.cmp {
+  gap: 12px;
+}
+.cmp__pick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.pf-select {
+  width: 100%;
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--pf-line);
+  border-radius: var(--pf-radius-sm);
+  background: var(--pf-bg);
+  color: var(--pf-ink);
+  font: inherit;
+  font-size: 15px;
+}
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+}
+th,
+td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--pf-line);
+  text-align: left;
+  vertical-align: top;
+}
+thead th {
+  color: var(--pf-muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+tbody th {
+  font-weight: 600;
+}
+.num {
+  text-align: right;
+}
+.cmp__tbl {
+  width: 100%;
+  th,
+  td {
+    padding: 8px 4px;
+  }
+  .diff {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+}
+.fill th,
+.fill td {
+  color: var(--pf-muted);
+  font-size: 13px;
+  border-bottom: 0;
+}
+.scroll {
+  overflow-x: auto;
+  border-radius: var(--pf-radius);
+  background: var(--pf-surface);
+  -webkit-overflow-scrolling: touch;
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--pf-focus);
+  }
+}
+.grid {
+  min-width: 100%;
+  td {
+    min-width: 76px;
+    max-width: 160px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  td.empty {
+    color: var(--pf-muted);
+  }
+  td.scale {
+    background: color-mix(in srgb, var(--pf-accent) var(--lvl), transparent);
+  }
+  .v {
+    display: block;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .d {
+    display: block;
+    font-size: 12px;
+    color: var(--pf-muted);
+  }
+}
+.q {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 120px;
+  max-width: 150px;
+  background: var(--pf-surface);
+  box-shadow: 1px 0 0 var(--pf-line);
+  white-space: normal;
+}
+.removed {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--pf-warn);
+}

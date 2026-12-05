@@ -8,3 +8,6 @@ coverage/
 .env.*
 !.env.example
 apps/api/src/generated/
+
+# pdfmake (kopira apps/web/scripts/vendor.mjs)
+apps/web/public/vendor/

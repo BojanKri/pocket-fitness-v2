@@ -93,6 +93,8 @@ apps/web/public/i18n/ sr.json, en.json
 - Instance se prave do „danas“ (`ensureInstances` – minutni posao i pri čitanju). Pauza ne pravi propuštene: nastavak kreće od danas.
 - Trend: `GET /api/checkins/assignments/:id/trend` – serije za skalu i broj, po ključu pitanja.
 - Jutarnji podsetnik: `checkins/jobs.ts`; lokalno ga okida `POST /api/dev/run-checkin-jobs` (e2e).
+- Napredak (samo trener): `GET /api/checkins/assignments/:id/progress` – svi rokovi do danas sa statusom i odgovorima; uklonjena pitanja sa odgovorima ostaju (`removed`), opcije su unija po ključu (`mergeQuestions`). Grupisanje po danima / nedeljama (pon–ned) / mesecima, prosek, učestalost izbora, promena i poređenje dva perioda su na webu (`checkins/progress-utils.ts`); podrazumevani prikaz prema rasporedu. Ulaz: profil klijenta → Check-in → „Napredak“ (`/checkins/:id?tab=progress`).
+- PDF napretka pravi se u pregledaču (`checkins/progress-pdf.ts`, pdfmake + Roboto). `apps/web/scripts/vendor.mjs` (pokreću ga `dev` i `build`) kopira biblioteku u `public/vendor/pdfmake` (nije u gitu) – učitava se tek na klik i ne ulazi u prefetch service worker-a. Na telefonu se nudi deljenje, inače preuzimanje.
 
 ## Danas i profil klijenta
 
