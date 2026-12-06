@@ -129,6 +129,49 @@ export const PreviousSets = z.object({
 });
 export type PreviousSets = z.infer<typeof PreviousSets>;
 
+/** Korišćene težine jedne vežbe: treninzi od najnovijeg (po ključu vežbe u sesiji). */
+export const ExerciseWeights = z.object({
+  exerciseId: z.uuid(),
+  name: z.string(),
+  sessions: z.array(
+    z.object({
+      sessionId: z.uuid(),
+      key: z.string(),
+      date: DateOnly,
+      sets: z.array(LoggedSet.omit({ exerciseKey: true })),
+    }),
+  ),
+});
+export type ExerciseWeights = z.infer<typeof ExerciseWeights>;
+
+export const WeightsQuery = z.object({
+  /** Trener: obavezno; klijent: samo svoj (može da se izostavi). */
+  clientId: z.uuid().optional(),
+  /** Od datuma (lokalni datum klijenta); bez = sve. */
+  from: DateOnly.optional(),
+});
+export type WeightsQuery = z.input<typeof WeightsQuery>;
+
+export const WeightsResponse = z.object({
+  client: z.object({ id: z.uuid(), name: z.string() }),
+  items: z.array(ExerciseWeights),
+});
+export type WeightsResponse = z.infer<typeof WeightsResponse>;
+
+/** Poslednje težine za izabrane vežbe (npr. pri zakazivanju). */
+export const LastSetsQuery = z.object({
+  clientId: z.uuid(),
+  /** Id-jevi vežbi odvojeni zarezom. */
+  exerciseIds: z
+    .string()
+    .max(40 * 80)
+    .transform((s) => s.split(',').filter(Boolean))
+    .pipe(z.array(z.uuid()).min(1).max(80)),
+});
+export type LastSetsQuery = z.input<typeof LastSetsQuery>;
+export const LastSetsResponse = z.object({ items: z.record(z.string(), PreviousSets) });
+export type LastSetsResponse = z.infer<typeof LastSetsResponse>;
+
 /** Ocena klijenta posle treninga. */
 export const SessionFeedback = z.object({
   /** Koliko je bilo teško, 1–10. */

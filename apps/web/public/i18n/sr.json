@@ -679,7 +679,8 @@
     "sessionsTitle": "Zakazani treninzi stižu uskoro",
     "sessionsText": "Kad ti trener zakaže trening, ovde ćeš videti vežbe i čekirati šta si uradio/la.",
     "libraryTitle": "Biblioteka vežbi",
-    "libraryText": "Vežbe tvog trenera i zajednička biblioteka, sa video snimcima."
+    "libraryText": "Vežbe tvog trenera i zajednička biblioteka, sa video snimcima.",
+    "shortcuts": "Prečice"
   },
   "sessions": {
     "untitled": "trening",
@@ -859,7 +860,11 @@
       "when": "Termin",
       "type": "Tip",
       "workout": "Trening"
-    }
+    },
+    "lastWeights": "Poslednje težine: {{name}}",
+    "plan": "Plan",
+    "last": "Poslednje",
+    "neverLogged": "Još nema upisanih serija"
   },
   "nutrition": {
     "remaining": "Preostalo {{n}} kcal",
@@ -1261,5 +1266,33 @@
     "restShort": "odmor",
     "tempoLabel": "Tempo",
     "tempoShort": "tempo"
+  },
+  "weights": {
+    "title": "Korišćene težine",
+    "myTitle": "Moje težine",
+    "entryCoach": "Šta je klijent dizao, po vežbama i treninzima",
+    "entryClient": "Šta si dizao/la, po vežbama i treninzima",
+    "period": "Period",
+    "periods": {
+      "4w": "4 ned.",
+      "8w": "8 ned.",
+      "3m": "3 mes.",
+      "all": "Sve"
+    },
+    "legend": "kg × ponavljanja · najnoviji trening prvi",
+    "times": "{{n}}×",
+    "more": "Prikaži sve ({{n}})",
+    "less": "Prikaži manje",
+    "max": "Najviše: {{kg}} kg",
+    "trend": {
+      "up": "više nego na početku perioda",
+      "down": "manje nego na početku perioda",
+      "same": "isto kao na početku perioda"
+    },
+    "search": "Pretraži vežbe",
+    "noMatch": "Nijedna vežba ne odgovara pretrazi.",
+    "emptyTitle": "Nema upisanih serija u ovom periodu",
+    "emptyText": "Kad u treningu upišeš serije, ovde se vide težine po vežbama.",
+    "emptyTextCoach": "Kad klijent u treningu upiše serije, ovde se vide težine po vežbama."
   }
 }

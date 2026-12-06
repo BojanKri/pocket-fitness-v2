@@ -158,4 +158,41 @@ test('propisane serije → klijent upisuje serije i ocenu → trener vidi', asyn
   // Trener ne menja ocenu i ne upisuje serije samostalnog treninga.
   await expect(cfb.getByRole('button')).toHaveCount(0);
   await expect(cp.getByRole('checkbox', { name: /^Serija/ })).toHaveCount(0);
+
+  // 6. Trener: profil klijenta → Treninzi → Korišćene težine.
+  const line = '60 × 8 · 62,5 × 7 · 60 × 8 · 60 × 8';
+  await c.goto('/t/clients');
+  await active(c).getByText(client.name).click();
+  await c.waitForURL(/\/clients\/[0-9a-f-]{36}(\?.*)?$/);
+  await active(c).getByRole('radio', { name: 'Treninzi' }).click();
+  await active(c)
+    .getByRole('link', { name: /Korišćene težine/ })
+    .click();
+  await c.waitForURL(/\/clients\/[0-9a-f-]{36}\/weights$/);
+  const wp = active(c);
+  await expect(wp.getByText(client.name)).toBeVisible();
+  await expect(wp.getByRole('radio', { name: '4 ned.' })).toHaveAttribute('aria-checked', 'true');
+  const bench = wp.getByRole('article', { name: 'Barbell Bench Press' });
+  await expect(bench).toContainText(line);
+  await expect(bench).toContainText(/Najviše: \d+(,\d+)? kg/);
+
+  // 7. Zakazivanje istog treninga: "Poslednje težine" za tog klijenta.
+  await c.goto(`/sessions/new?date=${today()}`);
+  await c.getByRole('button', { name: client.name }).click();
+  await c.getByRole('radio', { name: 'Samostalni', exact: true }).click();
+  await c.getByText('Bez tačnog vremena (ceo dan)').click();
+  await c.getByRole('button', { name: 'Dalje' }).click();
+  await c.getByText(workoutName).click();
+  const last = c.getByRole('region', { name: `Poslednje težine: ${client.name}` });
+  await expect(last).toContainText('Plan: 4 × 8 @ 60 kg');
+  await expect(last).toContainText(`Poslednje `);
+  await expect(last).toContainText(line);
+
+  // 8. Klijent: Trening → Moje težine.
+  await k.goto('/c/training');
+  await active(k)
+    .getByRole('link', { name: /Moje težine/ })
+    .click();
+  await k.waitForURL(/\/my-weights$/);
+  await expect(active(k).getByRole('article', { name: 'Barbell Bench Press' })).toContainText(line);
 });

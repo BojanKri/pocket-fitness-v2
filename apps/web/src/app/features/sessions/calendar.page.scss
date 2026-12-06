@@ -16,13 +16,21 @@
   display: inline-flex;
   margin-right: -10px;
 }
+.shortcuts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
 .library {
   flex-direction: row;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   padding: 12px 14px;
   text-decoration: none;
   color: inherit;
+  .pf-h3 {
+    font-size: 15px;
+  }
 }
 
 // Nedeljna traka

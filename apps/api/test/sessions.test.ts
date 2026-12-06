@@ -634,6 +634,86 @@ describe('propisane serije, dnevnik serija i ocena', () => {
     expect(d.can.logSets).toBe(false);
   });
 
+  it('korišćene težine: po vežbi i treningu, period; poslednje težine; pristup', async () => {
+    const { admin, coach, mina, luka } = await setup();
+    const other = await makeApprovedCoach(ctx, 'Drugi');
+    const t = await targetTemplate(coach, admin);
+    const session = async () => {
+      const [s] = await schedule(coach, {
+        clientIds: [mina.user.id],
+        type: 'SELF_GUIDED',
+        date: today(),
+        workoutTemplateId: t.id,
+      });
+      const [squat] = keysOf((await call('GET', `/api/sessions/${s!.id}`, mina)).json());
+      return { id: s!.id, squat: squat! };
+    };
+    const log = (id: string, key: string, setIndex: number, kg: number, reps = 5) =>
+      call('PUT', `/api/sessions/${id}/sets`, mina, { exerciseKey: key, setIndex, done: true, reps, kg });
+
+    // Stariji trening (pre 10 dana): 80, 82,5; noviji (danas): 85 × 5, 85 × 4.
+    const old = await session();
+    await log(old.id, old.squat, 0, 80);
+    await log(old.id, old.squat, 1, 82.5);
+    await ctx.db.trainingSession.update({
+      where: { id: old.id },
+      data: { date: new Date(`${addDaysToDate(today(), -10)}T00:00:00Z`) },
+    });
+    const now = await session();
+    await log(now.id, now.squat, 0, 85);
+    await log(now.id, now.squat, 1, 85, 4);
+
+    const all = (await call('GET', `/api/sessions/weights?clientId=${mina.user.id}`, coach)).json();
+    expect(all.client).toEqual({ id: mina.user.id, name: 'Mina' });
+    expect(all.items).toHaveLength(1);
+    expect(all.items[0]).toMatchObject({
+      exerciseId: t.squat,
+      name: 'Squat',
+      sessions: [
+        {
+          sessionId: now.id,
+          date: today(),
+          sets: [
+            { setIndex: 0, reps: 5, kg: 85 },
+            { setIndex: 1, reps: 4, kg: 85 },
+          ],
+        },
+        { sessionId: old.id, date: addDaysToDate(today(), -10), sets: [{ kg: 80 }, { kg: 82.5 }] },
+      ],
+    });
+    const recent = await call(
+      'GET',
+      `/api/sessions/weights?clientId=${mina.user.id}&from=${addDaysToDate(today(), -5)}`,
+      coach,
+    );
+    expect(recent.json().items[0].sessions).toHaveLength(1);
+
+    // Klijent vidi svoje (bez clientId); tuđe ne.
+    expect((await call('GET', '/api/sessions/weights', mina)).json().items).toHaveLength(1);
+    expect((await call('GET', `/api/sessions/weights?clientId=${luka.user.id}`, mina)).statusCode).toBe(404);
+    expect((await call('GET', `/api/sessions/weights?clientId=${mina.user.id}`, other)).statusCode).toBe(404);
+    expect((await call('GET', '/api/sessions/weights', coach)).statusCode).toBe(400);
+
+    // Poslednje težine za izabrane vežbe (pri zakazivanju).
+    const last = await call(
+      'GET',
+      `/api/sessions/last-sets?clientId=${mina.user.id}&exerciseIds=${t.squat},${t.plank}`,
+      coach,
+    );
+    expect(last.json().items).toEqual({
+      [t.squat]: {
+        date: today(),
+        sets: [
+          { setIndex: 0, reps: 5, seconds: null, kg: 85 },
+          { setIndex: 1, reps: 4, seconds: null, kg: 85 },
+        ],
+      },
+    });
+    expect(
+      (await call('GET', `/api/sessions/last-sets?clientId=${mina.user.id}&exerciseIds=x`, coach)).statusCode,
+    ).toBe(400);
+  });
+
   it('ocena: samo klijent, posle završetka; trener obavešten jednom', async () => {
     const { coach, mina } = await setup();
     const [s] = await schedule(coach, { clientIds: [mina.user.id], type: 'SELF_GUIDED', date: today() });

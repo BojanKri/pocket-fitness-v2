@@ -169,6 +169,30 @@
           }
         </div>
       </section>
+      @if (valueOf(lastWeights); as rows) {
+        @if (rows.length) {
+          <section class="pf-card last" aria-labelledby="last-h">
+            <h2 id="last-h" class="pf-h3">
+              {{ 'newSession.lastWeights' | transloco: { name: clientNames() } }}
+            </h2>
+            @for (r of rows; track r.id) {
+              <div class="last__row">
+                <span class="last__name">{{ r.name }}</span>
+                @if (r.plan) {
+                  <span class="pf-small">{{ 'newSession.plan' | transloco }}: {{ planText(r.plan) }}</span>
+                }
+                <span class="pf-small pf-muted">
+                  @if (r.last) {
+                    {{ 'newSession.last' | transloco }} {{ lastText(r.last) }}
+                  } @else {
+                    {{ 'newSession.neverLogged' | transloco }}
+                  }
+                </span>
+              </div>
+            }
+          </section>
+        }
+      }
       <div class="pf-field">
         <label for="stitle">{{ 'newSession.sessionTitle' | transloco }}</label>
         <input

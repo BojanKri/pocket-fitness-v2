@@ -4,7 +4,10 @@ import { firstValueFrom, type Observable } from 'rxjs';
 import type {
   ClientDetail,
   FeedbackBody,
+  LastSetsResponse,
   LogSetBody,
+  WeightsQuery,
+  WeightsResponse,
   CoachAttention,
   AnswerCheckinBody,
   CheckinAssignment,
@@ -218,6 +221,14 @@ export class SessionsApi {
     this.p(this.http.post<SessionDetail>(this.url(id, `/reschedule-requests/${requestId}/${decision}`), {}));
   check = (id: string, key: string, checked: boolean) =>
     this.p(this.http.put<Ok>(this.url(id, `/checks/${encodeURIComponent(key)}`), { checked }));
+  weights = (q: WeightsQuery) =>
+    this.p(this.http.get<WeightsResponse>('/api/sessions/weights', { params: clean(q) }));
+  lastSets = (clientId: string, exerciseIds: string[]) =>
+    this.p(
+      this.http.get<LastSetsResponse>('/api/sessions/last-sets', {
+        params: { clientId, exerciseIds: exerciseIds.join(',') },
+      }),
+    );
   logSet = (id: string, body: LogSetBody) =>
     this.p(this.http.put<SessionDetail>(this.url(id, '/sets'), body));
   feedback = (id: string, body: FeedbackBody) =>

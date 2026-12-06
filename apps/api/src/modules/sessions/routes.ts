@@ -7,6 +7,8 @@ import {
   CreateSessionsBody,
   FeedbackBody,
   IdParams,
+  LastSetsQuery,
+  LastSetsResponse,
   LogSetBody,
   Ok,
   RescheduleBody,
@@ -16,6 +18,8 @@ import {
   SessionList,
   SessionListQuery,
   UpdateSessionBody,
+  WeightsQuery,
+  WeightsResponse,
   Workout,
   type SessionPermissions,
 } from '@pf/contracts';
@@ -24,7 +28,9 @@ import { badRequest, forbidden, notFound } from '../../lib/errors.js';
 import { addDaysToDate, dateToDb, localDate } from '../../lib/tz.js';
 import { authOf, requireApprovedCoach } from '../../plugins/auth.js';
 import { notify } from '../notifications/service.js';
+import { canCoachViewClient } from '../coaching/policy.js';
 import { validReschedule } from './rules.js';
+import { lastSets, weightsFor } from './weights.js';
 import {
   detailFor,
   invalidTime,
@@ -97,6 +103,43 @@ export const sessionRoutes: FastifyPluginAsyncZod = async (app) => {
         take: 1000,
       });
       return { items: rows.map(toSummary) };
+    },
+  );
+
+  // ---------- Korišćene težine (dnevnik serija) ----------
+
+  /** Čiji se podaci čitaju: klijent samo svoje; trener klijenta sa kojim ima (ili je imao) vezu. */
+  const weightsClient = async (userId: string, role: string, clientId: string | undefined) => {
+    if (role === 'CLIENT') {
+      if (clientId && clientId !== userId) throw notFound('Client not found');
+      return userId;
+    }
+    if (!clientId) throw badRequest('clientId is required');
+    if (!(await canCoachViewClient(app.db, userId, clientId))) throw notFound('Client not found');
+    return clientId;
+  };
+
+  app.get(
+    '/weights',
+    { schema: { tags, querystring: WeightsQuery, response: { 200: WeightsResponse } } },
+    async (req) => {
+      const { userId, role } = authOf(req);
+      const clientId = await weightsClient(userId, role, req.query.clientId);
+      const client = await app.db.user.findUniqueOrThrow({
+        where: { id: clientId },
+        select: { id: true, name: true },
+      });
+      return { client, items: await weightsFor(app.db, clientId, req.query.from) };
+    },
+  );
+
+  app.get(
+    '/last-sets',
+    { schema: { tags, querystring: LastSetsQuery, response: { 200: LastSetsResponse } } },
+    async (req) => {
+      const { userId, role } = authOf(req);
+      const clientId = await weightsClient(userId, role, req.query.clientId);
+      return { items: Object.fromEntries(await lastSets(app.db, clientId, req.query.exerciseIds)) };
     },
   );
 

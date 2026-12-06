@@ -181,6 +181,14 @@ const TABS: Tab[] = ['overview', 'training', 'nutrition', 'checkins'];
               </section>
             }
             @case ('training') {
+              <a class="pf-card pf-card--outline weights" [routerLink]="['/clients', c.id, 'weights']">
+                <span class="pf-row__icon"><pf-icon name="trend" [stroke]="1.75" /></span>
+                <span class="pf-stack" style="gap: 2px; flex: 1">
+                  <span class="pf-h3">{{ 'weights.title' | transloco }}</span>
+                  <span class="pf-small pf-muted">{{ 'weights.entryCoach' | transloco }}</span>
+                </span>
+                <pf-icon name="chevron" [size]="18" />
+              </a>
               <div class="pf-between">
                 <h2 class="pf-eyebrow">{{ 'clientProfile.upcoming' | transloco }}</h2>
                 @if (active()) {
@@ -328,6 +336,14 @@ const TABS: Tab[] = ['overview', 'training', 'nutrition', 'checkins'];
     </ion-content>
   `,
   styles: `
+    .weights {
+      flex-direction: row;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      text-decoration: none;
+      color: inherit;
+    }
     .head {
       display: flex;
       align-items: center;

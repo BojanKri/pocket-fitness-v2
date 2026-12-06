@@ -78,6 +78,7 @@ apps/web/public/i18n/ sr.json, en.json
 - Dnevnik serija (`SessionSetLog`): `PUT /api/sessions/:id/sets` – upisuje klijent, kod uživo/online i trener (`can.logSets`). Kad su upisane sve propisane serije, vežba se sama čekira. Detalj sesije vraća `sets` i `previous` („prošli put“: ista vežba iz poslednje ranije sesije klijenta).
 - Ocena posle treninga: `PUT /api/sessions/:id/feedback` (klijent, posle završetka) – težina 1–10, osećaj 1–5, trajanje, napomena; trener dobija `SESSION_FEEDBACK` samo prvi put.
 - Web: serije su unapred popunjene (propisano → prošli put), upis je jedan dodir; posle serije tajmer odmora (propisani ili 90 s, vibracija na kraju).
+- Korišćene težine (`sessions/weights.ts`): `GET /api/sessions/weights?clientId&from` – po vežbi treninzi sa upisanim serijama (od najnovijeg); `GET /api/sessions/last-sets?clientId&exerciseIds` – poslednje serije po vežbi (kartica „Poslednje težine“ pri zakazivanju). Klijent vidi samo svoje (bez `clientId`), trener samo svoje klijente; otkazane sesije se ne računaju. Web: `/clients/:id/weights` (trener) i `/my-weights` (klijent), period 4 ned. / 8 ned. / 3 mes. / sve.
 - Poslovi svakog minuta (`sessions/jobs.ts`): samostalni posle 23:59 → propušteno, podsetnik klijentu 30 min pre, treneru "Označi ishod" 24 h posle.
 
 ## Ishrana

@@ -11,7 +11,9 @@ import { EmptyState } from '../../ui/empty-state';
 import { Icon } from '../../ui/icon';
 import { PAGE } from '../../ui/ionic';
 import { addDays, combine, dowLetter, fmtDay, minutesOfDay, todayStr } from './dates';
+import { effectiveTarget, setsText, targetLabels } from '../library/target';
 import { SESSION_TYPES, TYPE_ICON } from './session-meta';
+import { setsLine, shortDate } from './weights';
 
 const HOURS = Array.from({ length: 16 }, (_, i) => 6 + i);
 const MINUTES = ['00', '15', '30', '45'];
@@ -122,6 +124,22 @@ const DURATIONS = ['30', '45', '60', '75', '90'];
         font-weight: 600;
       }
     }
+    .last {
+      gap: 10px;
+      h2 {
+        margin: 0;
+      }
+    }
+    .last__row {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      padding-top: 8px;
+      border-top: 1px solid var(--pf-line);
+    }
+    .last__name {
+      font-weight: 600;
+    }
     .footer {
       position: sticky;
       bottom: 0;
@@ -193,6 +211,47 @@ export default class NewSessionPage {
   protected readonly templateName = computed(
     () => valueOf(this.templates)?.items.find((w) => w.id === this.templateId())?.name ?? null,
   );
+  /** Jedan klijent + trening: šta je propisano i koje je težine klijent poslednji put koristio. */
+  protected readonly lastWeights = resource({
+    params: () => {
+      const ids = this.clientIds();
+      const templateId = this.templateId();
+      return ids.length === 1 && templateId ? { clientId: ids[0]!, templateId } : undefined;
+    },
+    loader: async ({ params }) => {
+      const w = await this.api.workouts.get(params.templateId);
+      const all = w.blocks.flatMap((b) => b.items.flatMap((i) => i.exercises));
+      const unique = [...new Map(all.map((e) => [e.exercise.id, e])).values()];
+      const last = unique.length
+        ? (
+            await this.api.sessions.lastSets(
+              params.clientId,
+              unique.map((e) => e.exercise.id),
+            )
+          ).items
+        : {};
+      return unique.map((e) => ({
+        id: e.exercise.id,
+        name: e.exercise.name,
+        plan: effectiveTarget(e),
+        last: last[e.exercise.id] ?? null,
+      }));
+    },
+  });
+
+  protected planText(t: NonNullable<ReturnType<typeof effectiveTarget>>) {
+    return setsText(
+      t,
+      targetLabels((k) => this.t.translate(k)),
+      this.t.getActiveLang(),
+    );
+  }
+
+  protected lastText(p: { date: string; sets: Parameters<typeof setsLine>[0] }) {
+    const lang = this.t.getActiveLang();
+    return `${shortDate(p.date, lang)}: ${setsLine(p.sets, lang)}`;
+  }
+
   protected readonly clientNames = computed(() =>
     (valueOf(this.clients)?.items ?? [])
       .filter((c) => this.clientIds().includes(c.id))

@@ -679,7 +679,8 @@
     "sessionsTitle": "Scheduled sessions are coming soon",
     "sessionsText": "When your coach schedules a session, you'll see the exercises here and check off what you did.",
     "libraryTitle": "Exercise library",
-    "libraryText": "Your coach's exercises and the shared library, with videos."
+    "libraryText": "Your coach's exercises and the shared library, with videos.",
+    "shortcuts": "Shortcuts"
   },
   "sessions": {
     "untitled": "session",
@@ -859,7 +860,11 @@
       "when": "When",
       "type": "Type",
       "workout": "Workout"
-    }
+    },
+    "lastWeights": "Last weights: {{name}}",
+    "plan": "Plan",
+    "last": "Last",
+    "neverLogged": "No logged sets yet"
   },
   "nutrition": {
     "remaining": "{{n}} kcal left",
@@ -1261,5 +1266,33 @@
     "restShort": "rest",
     "tempoLabel": "Tempo",
     "tempoShort": "tempo"
+  },
+  "weights": {
+    "title": "Weights used",
+    "myTitle": "My weights",
+    "entryCoach": "What the client lifted, by exercise and session",
+    "entryClient": "What you lifted, by exercise and session",
+    "period": "Period",
+    "periods": {
+      "4w": "4 wks",
+      "8w": "8 wks",
+      "3m": "3 mo",
+      "all": "All"
+    },
+    "legend": "kg × reps · newest session first",
+    "times": "{{n}}×",
+    "more": "Show all ({{n}})",
+    "less": "Show less",
+    "max": "Max: {{kg}} kg",
+    "trend": {
+      "up": "up from the start of the period",
+      "down": "down from the start of the period",
+      "same": "same as at the start of the period"
+    },
+    "search": "Search exercises",
+    "noMatch": "No exercise matches the search.",
+    "emptyTitle": "No logged sets in this period",
+    "emptyText": "Once you log sets in a session, your weights per exercise show up here.",
+    "emptyTextCoach": "Once the client logs sets in a session, weights per exercise show up here."
   }
 }

@@ -169,6 +169,17 @@ export const routes: Routes = [
     canActivate: [areaGuard('coach')],
     ...page(() => import('./features/coach/client-profile.page')),
   },
+  // Korišćene težine (dnevnik serija): trener za klijenta, klijent za sebe.
+  {
+    path: 'clients/:id/weights',
+    canActivate: [areaGuard('coach')],
+    ...page(() => import('./features/sessions/weights.page')),
+  },
+  {
+    path: 'my-weights',
+    canActivate: [areaGuard('client')],
+    ...page(() => import('./features/sessions/weights.page')),
+  },
   {
     path: 'clients/:id/meal-plans',
     canActivate: [areaGuard('coach')],

@@ -32,14 +32,16 @@
     </div>
 
     @if (!coach) {
-      <a class="pf-card pf-card--outline library" routerLink="/exercises">
-        <span class="pf-row__icon"><pf-icon name="library" [stroke]="1.75" /></span>
-        <span class="pf-stack" style="gap: 2px; flex: 1">
+      <nav class="shortcuts" [attr.aria-label]="'clientTraining.shortcuts' | transloco">
+        <a class="pf-card pf-card--outline library" routerLink="/exercises">
+          <pf-icon name="library" [stroke]="1.75" />
           <span class="pf-h3">{{ 'clientTraining.libraryTitle' | transloco }}</span>
-          <span class="pf-small pf-muted">{{ 'clientTraining.libraryText' | transloco }}</span>
-        </span>
-        <pf-icon name="chevron" [size]="18" />
-      </a>
+        </a>
+        <a class="pf-card pf-card--outline library" routerLink="/my-weights">
+          <pf-icon name="trend" [stroke]="1.75" />
+          <span class="pf-h3">{{ 'weights.myTitle' | transloco }}</span>
+        </a>
+      </nav>
     }
 
     <!-- Nedeljna traka sa zauzetošću dana -->

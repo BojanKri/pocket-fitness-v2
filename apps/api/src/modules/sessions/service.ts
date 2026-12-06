@@ -13,6 +13,7 @@ import { iso, isoOrNull } from '../../lib/time.js';
 import { dbToDate } from '../../lib/tz.js';
 import { notify } from '../notifications/service.js';
 import { permissions, type RuleSession } from './rules.js';
+import { lastSets } from './weights.js';
 
 type Tx = Pick<Db, 'notification' | 'user' | '$executeRaw'>;
 
@@ -162,44 +163,16 @@ export async function previousSets(
   row: Pick<DetailRow, 'id' | 'clientId' | 'date' | 'workout'>,
 ): Promise<Record<string, PreviousSets>> {
   const exercises = sessionExercises(workoutOf(row));
-  if (!exercises.length) return {};
-  const logs = await db.sessionSetLog.findMany({
-    where: {
-      clientId: row.clientId,
-      exerciseId: { in: [...new Set(exercises.map((e) => e.exerciseId))] },
-      sessionId: { not: row.id },
-      session: { date: { lte: row.date }, status: { not: 'CANCELLED' } },
-    },
-    select: {
-      sessionId: true,
-      exerciseId: true,
-      exerciseKey: true,
-      setIndex: true,
-      reps: true,
-      seconds: true,
-      kg: true,
-      session: { select: { date: true } },
-    },
-    orderBy: [{ session: { date: 'desc' } }, { updatedAt: 'desc' }],
-    take: 1000,
-  });
-  const byExercise = new Map<string, PreviousSets>();
-  const source = new Map<string, string>(); // exerciseId → sessionId:exerciseKey
-  for (const l of logs) {
-    const tag = `${l.sessionId}:${l.exerciseKey}`;
-    if (!source.has(l.exerciseId)) {
-      source.set(l.exerciseId, tag);
-      byExercise.set(l.exerciseId, { date: dbToDate(l.session.date), sets: [] });
-    }
-    if (source.get(l.exerciseId) !== tag) continue;
-    byExercise
-      .get(l.exerciseId)!
-      .sets.push({ setIndex: l.setIndex, reps: l.reps, seconds: l.seconds, kg: l.kg });
-  }
+  const byExercise = await lastSets(
+    db,
+    row.clientId,
+    exercises.map((e) => e.exerciseId),
+    { sessionId: row.id, upTo: row.date },
+  );
   const out: Record<string, PreviousSets> = {};
   for (const e of exercises) {
     const p = byExercise.get(e.exerciseId);
-    if (p) out[e.key] = { ...p, sets: [...p.sets].sort((a, b) => a.setIndex - b.setIndex) };
+    if (p) out[e.key] = p;
   }
   return out;
 }
